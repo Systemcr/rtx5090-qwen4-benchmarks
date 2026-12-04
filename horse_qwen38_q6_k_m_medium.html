@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Low-Poly Galloping Horse — Three.js</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: #87c5e8; }
+  canvas { display: block; }
+  #hud {
+    position: fixed; top: 12px; left: 14px; color: #fff;
+    font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px;
+    text-shadow: 0 1px 3px rgba(0,0,0,.5); pointer-events: none; user-select: none;
+  }
+  #hud b { font-size: 15px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="hud"><b>Low-Poly Horse</b><br>Drag to rotate &middot; Scroll to zoom</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Renderer / Scene / Camera ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8ecbe8);
+scene.fog = new THREE.Fog(0x8ecbe8, 45, 130);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 500);
+camera.position.set(7, 4.5, 9.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.7, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 3;
+controls.maxDistance = 40;
+controls.maxPolarAngle = Math.PI / 2 - 0.04;
+controls.update();
+
+// ---------- Lights ----------
+scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x4d7a35, 0.95));
+const sun = new THREE.DirectionalLight(0xfff1d4, 1.9);
+sun.position.set(11, 17, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -16;
+sun.shadow.camera.right = 16;
+sun.shadow.camera.top = 16;
+sun.shadow.camera.bottom = -16;
+sun.shadow.camera.near = 1;
+sun.shadow.camera.far = 60;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+// ---------- Materials (flat shaded for low-poly look) ----------
+const matBody  = new THREE.MeshStandardMaterial({ color: 0x9a6a3f, flatShading: true, roughness: 0.95 });
+const matDark  = new THREE.MeshStandardMaterial({ color: 0x6b4426, flatShading: true, roughness: 0.95 });
+const matMane  = new THREE.MeshStandardMaterial({ color: 0x2e1c10, flatShading: true, roughness: 1.0 });
+const matHoof  = new THREE.MeshStandardMaterial({ color: 0x1a1512, flatShading: true, roughness: 0.7 });
+const matEye   = new THREE.MeshStandardMaterial({ color: 0x0d0d0d, roughness: 0.4 });
+
+function box(w, h, d, mat) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+// ---------- Horse ----------
+const horse = new THREE.Group();
+scene.add(horse);
+
+// Torso
+const torso = box(1.05, 1.0, 1.7, matBody);
+torso.position.set(0, 2.0, 0);
+horse.add(torso);
+const rump = box(0.95, 0.9, 0.55, matBody);
+rump.position.set(0, 2.05, -0.78);
+horse.add(rump);
+const chest = box(0.9, 0.85, 0.55, matBody);
+chest.position.set(0, 1.92, 0.78);
+horse.add(chest);
+
+// Neck
+const neck = new THREE.Group();
+neck.position.set(0, 2.32, 0.72);
+neck.rotation.x = -0.85;
+horse.add(neck);
+const neckMesh = box(0.5, 1.2, 0.55, matBody);
+neckMesh.position.set(0, 0.5, 0);
+neck.add(neckMesh);
+
+// Mane (small tufts along the top of the neck)
+for (let i = 0; i < 6; i++) {
+  const tuft = box(0.14, 0.32, 0.16, matMane);
+  tuft.position.set(i % 2 === 0 ? 0.03 : -0.03, 0.18 + i * 0.185, -0.28);
+  tuft.rotation.x = 0.35;
+  neck.add(tuft);
+}
+
+// Head
+const head = new THREE.Group();
+head.position.set(0, 1.05, 0);
+head.rotation.x = 0.45;
+neck.add(head);
+const skull = box(0.4, 0.45, 0.7, matBody);
+skull.position.set(0, 0.02, 0.32);
+head.add(skull);
+const muzzle = box(0.3, 0.28, 0.38, matDark);
+muzzle.position.set(0, -0.1, 0.74);
+head.add(muzzle);
+const forelock = box(0.16, 0.22, 0.14, matMane);
+forelock.position.set(0, 0.26, 0.28);
+forelock.rotation.x = 0.5;
+head.add(forelock);
+for (const side of [-1, 1]) {
+  const ear = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.32, 5), matBody);
+  ear.position.set(side * 0.14, 0.32, 0.12);
+  ear.rotation.set(-0.25, 0, side * -0.22);
+  ear.castShadow = true;
+  head.add(ear);
+  const eye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), matEye);
+  eye.position.set(side * 0.21, 0.1, 0.35);
+  head.add(eye);
+}
+
+// Legs: root (upper) -> knee (lower) -> ankle (hoof)
+function makeLeg(x, z, front) {
+  const root = new THREE.Group();
+  root.position.set(x, 1.7, z);
+  horse.add(root);
+
+  const upper = box(front ? 0.28 : 0.3, 0.78, front ? 0.3 : 0.32, front ? matBody : matDark);
+  upper.position.set(0, -0.39, 0);
+  root.add(upper);
+
+  const knee = new THREE.Group();
+  knee.position.set(0, -0.78, 0);
+  root.add(knee);
+
+  const lower = box(0.2, 0.68, 0.24, front ? matBody : matDark);
+  lower.position.set(0, -0.34, 0);
+  knee.add(lower);
+
+  const ankle = new THREE.Group();
+  ankle.position.set(0, -0.68, 0);
+  knee.add(ankle);
+
+  const hoof = box(0.26, 0.22, 0.34, matHoof);
+  hoof.position.set(0, -0.1, 0.02);
+  ankle.add(hoof);
+
+  return { root, knee, ankle };
+}
+
+const legFL = makeLeg(-0.33,  0.62, true);
+const legFR = makeLeg( 0.33,  0.62, true);
+const legHL = makeLeg(-0.36, -0.62, false);
+const legHR = makeLeg( 0.36, -0.62, false);
+
+// Tail (3 linked segments)
+const tail = new THREE.Group();
+tail.position.set(0, 2.42, -0.92);
+tail.rotation.x = 0.6;
+horse.add(tail);
+const t1 = box(0.19, 0.55, 0.19, matMane);
+t1.position.set(0, -0.27, 0);
+tail.add(t1);
+const tail2 = new THREE.Group();
+tail2.position.set(0, -0.53, 0);
+tail.add(tail2);
+const t2 = box(0.16, 0.5, 0.16, matMane);
+t2.position.set(0, -0.25, 0);
+tail2.add(t2);
+const tail3 = new THREE.Group();
+tail3.position.set(0, -0.48, 0);
+tail2.add(tail3);
+const t3 = box(0.13, 0.5, 0.13, matMane);
+t3.position.set(0, -0.25, 0);
+tail3.add(t3);
+
+// ---------- Scrolling ground ----------
+const gCanvas = document.createElement('canvas');
+gCanvas.width = gCanvas.height = 128;
+const gctx = gCanvas.getContext('2d');
+gctx.fillStyle = '#4e8a35';
+gctx.fillRect(0, 0, 128, 128);
+const grassColors = ['#3f7528', '#5c9a42', '#376b22', '#67a84c', '#456'];
+for (let i = 0; i < 420; i++) {
+  gctx.fillStyle = grassColors[(Math.random() * grassColors.length) | 0];
+  gctx.globalAlpha = 0.45 + Math.random() * 0.5;
+  const s = 1 + Math.random() * 2.5;
+  gctx.fillRect(Math.random() * 128, Math.random() * 128, s, s);
+}
+gctx.globalAlpha = 1;
+const groundTex = new THREE.CanvasTexture(gCanvas);
+groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
+groundTex.repeat.set(60, 60);
+groundTex.colorSpace = THREE.SRGBColorSpace;
+
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(260, 260),
+  new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1.0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// A few low-poly rocks off to the sides for a bit of depth
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x8d8a82, flatShading: true, roughness: 1 });
+const rng = (a, b) => a + Math.random() * (b - a);
+for (let i = 0; i < 9; i++) {
+  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rng(0.3, 0.9), 0), rockMat);
+  const side = Math.random() < 0.5 ? -1 : 1;
+  rock.position.set(side * rng(7, 16), rng(0.1, 0.35), rng(-14, 14));
+  rock.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+  rock.scale.y = rng(0.5, 0.85);
+  rock.castShadow = true;
+  rock.receiveShadow = true;
+  scene.add(rock);
+}
+
+// ---------- Animation ----------
+const GAIT_FREQ = 6.0;       // radians/sec of the gait cycle
+const RUN_SPEED = 7.0;       // world units/sec the ground scrolls
+const clock = new THREE.Clock();
+
+function driveLeg(leg, phase) {
+  const swing = Math.sin(phase);
+  const tuck  = Math.max(0, Math.sin(phase - 0.85)); // tucks back on forward swing
+  leg.root.rotation.x  = -0.62 * swing;              // hip: reach back / swing forward
+  leg.knee.rotation.x  = 0.30 + 1.15 * tuck * tuck;  // knee: fold on the way forward
+  leg.ankle.rotation.x = -0.28 * tuck;               // hoof follows
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t  = clock.elapsedTime;
+  const f  = t * GAIT_FREQ;
+
+  // Scroll ground: horse faces +Z, so the texture pattern must move toward -Z
+  groundTex.offset.y -= dt * RUN_SPEED * (60 / 260);
+
+  // Leg gait phases — hind pair first, front pair ~3/4 cycle later (gallop)
+  driveLeg(legHL, f);
+  driveLeg(legHR, f + 0.35);
+  driveLeg(legFL, f + Math.PI * 0.78);
+  driveLeg(legFR, f + Math.PI * 0.78 + 0.5);
+
+  // Body bob, pitch and a little roll (1 bounce per stride)
+  horse.position.y  = 0.03 + 0.16 * Math.sin(f - 1.1);
+  horse.rotation.x  = 0.08 * Math.sin(f - 1.9);
+  horse.rotation.z  = 0.05 * Math.sin(2 * f - 0.7);
+
+  // Neck & head bob with a slight lag
+  neck.rotation.x = -0.85 + 0.10 * Math.sin(f - 1.3);
+  head.rotation.x =  0.45 + 0.07 * Math.sin(f - 1.5);
+
+  // Tail sway (slower, chained)
+  tail.rotation.x = 0.6 + 0.25 * Math.sin(f * 0.55 + 0.8);
+  tail.rotation.z = 0.15 * Math.sin(f * 0.4);
+  tail2.rotation.x = 0.30 * Math.sin(f * 0.55 + 1.4);
+  tail3.rotation.x = 0.28 * Math.sin(f * 0.55 + 2.0);
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+// ---------- Resize ----------
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

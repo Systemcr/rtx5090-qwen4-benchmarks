@@ -3,51 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RTX 5090 Local LLM Benchmarks — Qwen4 vs Qwen3.8 vs Qwen3.6</title>
+  <title>RTX 5090 Local LLM Benchmarks — Live Interactive Viewer</title>
   <style>
-    :root { --bg: #0b0f19; --card: #121826; --border: #1e293b; --text: #f1f5f9; --muted: #94a3b8; }
+    :root { --bg: #0b0f19; --bar: #121826; --border: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top right, #172036 0%, var(--bg) 55%);
-      color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px;
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; overflow: hidden; }
+    .app { display: flex; flex-direction: column; height: 100vh; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 18px; background: var(--bar); border-bottom: 1px solid var(--border);
     }
-    .wrap { max-width: 860px; width: 100%; }
-    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #38bdf8; margin-bottom: 8px; }
-    h1 { font-size: 32px; font-weight: 800; margin-bottom: 10px; }
-    .sub { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
-    a.card {
-      display: block; text-decoration: none; color: inherit;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 24px; transition: transform 0.15s ease, border-color 0.15s ease;
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14.5px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); color: #bae6fd; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab {
+      border: 1px solid var(--border); background: #0f172a; color: var(--muted);
+      font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+      cursor: pointer; transition: all 0.15s ease;
     }
-    a.card:hover { transform: translateY(-3px); border-color: #38bdf8; }
-    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.12); color: #bae6fd; margin-bottom: 12px; }
-    h2 { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
-    p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
-    .cta { margin-top: 16px; font-size: 13px; font-weight: 700; color: #38bdf8; }
+    .tab:hover { color: var(--text); border-color: #334155; }
+    .tab.active { background: rgba(56,189,248,0.18); color: #e0f2fe; border-color: var(--accent); }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .link-btn {
+      font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none;
+      padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px;
+    }
+    .link-btn:hover { color: var(--text); border-color: #475569; }
+    iframe { flex: 1; width: 100%; border: none; background: var(--bg); }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="eyebrow">NVIDIA RTX 5090 32 GB · llama.cpp b12973 (CUDA 13.5 + MTP)</div>
-    <h1>Local Qwen4 / Qwen3.8 / Qwen3.6 Benchmarks</h1>
-    <div class="sub">Interactive benchmark dashboards &amp; live 3D procedural WebGL evaluations.</div>
-    <div class="cards">
-      <a class="card" href="tradingagents_5model_live_benchmark_report.html">
-        <span class="tag">5 Models × 3 Live Tickers</span>
-        <h2>📈 TradingAgents-Lab Live Benchmark</h2>
-        <p>Full end-to-end 128K-context financial agent pipeline (NA.TO, NVDA, ANT) with Chart.js speed, token efficiency, Pareto frontier, and 5-pillar quality % ratings.</p>
-        <div class="cta">Open Benchmark Report →</div>
-      </a>
-      <a class="card" href="horse_frontier_arena.html">
-        <span class="tag">4 Models · Interactive Three.js</span>
-        <h2>🐎 Horse Frontier Arena (3D Galloping)</h2>
-        <p>Side-by-side live 3D procedural galloping horses generated from primitive Three.js geometry with OrbitControls, speed metrics, and fullscreen viewports.</p>
-        <div class="cta">Open 3D Horse Arena →</div>
-      </a>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span>RTX 5090 Benchmarks</span>
+        <span class="badge">Qwen4 · Qwen3.8 · Qwen3.6</span>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-src="tradingagents_5model_live_benchmark_report.html">📈 TradingAgents 5-Model Report</button>
+        <button class="tab" data-src="horse_frontier_arena.html">🐎 Horse Frontier 3D Arena</button>
+        <button class="tab" data-src="horse_qwen36_q5_k_s.html">Qwen3.6 Horse</button>
+        <button class="tab" data-src="horse_qwen4_q5_k_xl.html">Qwen4 Q5_K_XL Horse</button>
+        <button class="tab" data-src="horse_qwen4_q4_k_s.html">Qwen4 Q4_K_S Horse</button>
+      </div>
+      <div class="actions">
+        <a id="openTab" class="link-btn" href="tradingagents_5model_live_benchmark_report.html" target="_blank">Fullscreen ↗</a>
+        <a class="link-btn" href="https://github.com/Systemcr/rtx5090-qwen4-benchmarks" target="_blank">GitHub</a>
+      </div>
     </div>
+    <iframe id="viewer" src="tradingagents_5model_live_benchmark_report.html" sandbox="allow-scripts allow-same-origin"></iframe>
   </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const viewer = document.getElementById('viewer');
+    const openTab = document.getElementById('openTab');
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const src = btn.dataset.src;
+        viewer.src = src;
+        openTab.href = src;
+      });
+    });
+  </script>
 </body>
 </html>

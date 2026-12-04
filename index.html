@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RTX 5090 Local LLM Benchmarks — Qwen4 vs Qwen3.8 vs Qwen3.6</title>
+  <style>
+    :root { --bg: #0b0f19; --card: #121826; --border: #1e293b; --text: #f1f5f9; --muted: #94a3b8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172036 0%, var(--bg) 55%);
+      color: var(--text); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 28px;
+    }
+    .wrap { max-width: 860px; width: 100%; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #38bdf8; margin-bottom: 8px; }
+    h1 { font-size: 32px; font-weight: 800; margin-bottom: 10px; }
+    .sub { color: var(--muted); font-size: 15px; margin-bottom: 28px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    a.card {
+      display: block; text-decoration: none; color: inherit;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    a.card:hover { transform: translateY(-3px); border-color: #38bdf8; }
+    .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(56,189,248,0.12); color: #bae6fd; margin-bottom: 12px; }
+    h2 { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+    p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .cta { margin-top: 16px; font-size: 13px; font-weight: 700; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">NVIDIA RTX 5090 32 GB · llama.cpp b12973 (CUDA 13.5 + MTP)</div>
+    <h1>Local Qwen4 / Qwen3.8 / Qwen3.6 Benchmarks</h1>
+    <div class="sub">Interactive benchmark dashboards &amp; live 3D procedural WebGL evaluations.</div>
+    <div class="cards">
+      <a class="card" href="tradingagents_5model_live_benchmark_report.html">
+        <span class="tag">5 Models × 3 Live Tickers</span>
+        <h2>📈 TradingAgents-Lab Live Benchmark</h2>
+        <p>Full end-to-end 128K-context financial agent pipeline (NA.TO, NVDA, ANT) with Chart.js speed, token efficiency, Pareto frontier, and 5-pillar quality % ratings.</p>
+        <div class="cta">Open Benchmark Report →</div>
+      </a>
+      <a class="card" href="horse_frontier_arena.html">
+        <span class="tag">4 Models · Interactive Three.js</span>
+        <h2>🐎 Horse Frontier Arena (3D Galloping)</h2>
+        <p>Side-by-side live 3D procedural galloping horses generated from primitive Three.js geometry with OrbitControls, speed metrics, and fullscreen viewports.</p>
+        <div class="cta">Open 3D Horse Arena →</div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

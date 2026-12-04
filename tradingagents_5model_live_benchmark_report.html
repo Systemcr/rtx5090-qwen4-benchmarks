@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5-Model Live TradingAgents-Lab Benchmark — Speed &amp; Quality (RTX 5090)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19; --card: #121826; --border: #1e293b;
+      --text: #f1f5f9; --muted: #94a3b8; --accent: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172036 0%, var(--bg) 55%);
+      color: var(--text); padding: 36px 24px 56px; line-height: 1.5;
+    }
+    .container { max-width: 1260px; margin: 0 auto; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 16px; margin-bottom: 26px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #38bdf8; margin-bottom: 6px; }
+    h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 14px; margin-top: 6px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge { background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25); color: #bae6fd; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-value { font-size: 26px; font-weight: 800; margin: 5px 0 3px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12.5px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(540px, 1fr)); gap: 18px; margin-bottom: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; }
+    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .card .desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .chart-wrap { position: relative; height: 290px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+    th, td { padding: 9px 9px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:last-child, td:last-child { text-align: left; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; background: rgba(52,211,153,0.14); color: var(--accent); }
+    .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; font-size: 13px; color: var(--muted); }
+    .notes strong { color: var(--text); }
+    .footer { margin-top: 18px; text-align: center; font-size: 12px; color: var(--muted); }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="eyebrow">100% Live End-to-End Pipeline · I:\TradingAgents-Lab</div>
+        <h1>5-Model Live TradingAgents Benchmark — Speed &amp; Quality</h1>
+        <div class="subtitle">NA.TO, NVDA &amp; ANT · 4 Live Analysts + Tool Calls + Deterministic Verification + 3-Round Research &amp; Risk Debates · 128K Context · KV Q8_0 · MTP</div>
+      </div>
+      <div class="badges">
+        <span class="badge">RTX 5090 32 GB</span>
+        <span class="badge">Ryzen 7 7700 · 64 GB RAM</span>
+        <span class="badge">llama.cpp b12973 (CUDA 13.5)</span>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Highest Avg Quality</div>
+        <div class="kpi-value" style="color:#38bdf8">94.7%</div>
+        <div class="kpi-sub"><strong>Qwen4 UD-Q4_K_S</strong> · 0 ungrounded $, 7/7 reports</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Best Overall Frontier</div>
+        <div class="kpi-value" style="color:#818cf8">91.7% · 46.5m</div>
+        <div class="kpi-sub"><strong>Qwen4 UD-Q5_K_XL</strong> (171.9 t/s, 2.34× faster than 3.8)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Fastest Overall</div>
+        <div class="kpi-value" style="color:#34d399">19.9m · 79.0%</div>
+        <div class="kpi-sub"><strong>Qwen3.6 Q5_K_S</strong> (276.9 t/s, 4 ungrounded $, 6 retries)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Dense Baseline</div>
+        <div class="kpi-value" style="color:#f472b6">91.7% · 108.8m</div>
+        <div class="kpi-sub"><strong>Qwen3.8 Q6_K_M</strong> (104.8 t/s, 647K tok out)</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Analysis Quality Rating by Ticker (0–100%, higher is better)</h2>
+        <div class="desc">5-pillar rubric: Grounding (30%) · Completeness (25%) · Schema Compliance (20%) · Risk Discipline (15%) · Tool Efficiency (10%).</div>
+        <div class="chart-wrap"><canvas id="qualityTickerChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Average Analysis Quality % by Model (3-Ticker Mean)</h2>
+        <div class="desc">Mean quality score across NA.TO, NVDA, and ANT live runs.</div>
+        <div class="chart-wrap"><canvas id="qualityAvgChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Speed vs. Quality Pareto Frontier (Top-Left = Best)</h2>
+        <div class="desc">X = Total 3-Ticker Wall Time (min, lower is faster) · Y = Average Analysis Quality (%).</div>
+        <div class="chart-wrap"><canvas id="paretoChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Quality Pillar Breakdown (% of Max per Pillar)</h2>
+        <div class="desc">Shows where each model gained or lost points across the 5 quality dimensions.</div>
+        <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>End-to-End Wall Time per Live Ticker (minutes, lower is better)</h2>
+        <div class="desc">Full live pipeline including 4 Analysts, tool calls, 3-round Research &amp; Risk debates, and Decision Check.</div>
+        <div class="chart-wrap"><canvas id="wallChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Decode Generation Speed (tok/s, higher is better)</h2>
+        <div class="desc">Measured via llama-server Prometheus <code>/metrics</code> across all LLM calls per ticker (MTP active on all 5).</div>
+        <div class="chart-wrap"><canvas id="tgChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Total Output Tokens Generated (Token Efficiency)</h2>
+        <div class="desc">Total predicted tokens across all ~31–60 LLM calls per live ticker run (<code>max_tokens: 16384</code>).</div>
+        <div class="chart-wrap"><canvas id="tokChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Prompt Prefill Throughput (tok/s, higher is better)</h2>
+        <div class="desc">Average non-cached prompt evaluation throughput across all live calls.</div>
+        <div class="chart-wrap"><canvas id="ppChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Full 15-Run Live Benchmark &amp; Quality Audit Matrix</h2>
+      <div class="desc">Exact settings: <code>c=131072</code>, <code>np=1</code>, <code>b=2048</code>, <code>t=8</code>, <code>fa=on</code>, <code>KV=q8_0</code>, <code>draft-mtp (n=3, p_min=0.15)</code>, <code>max_tokens=16384</code>, <code>temp=1.0</code>, <code>top_p=0.95</code>, <code>top_k=20</code>, <code>presence_penalty=0.0</code>, <code>repeat_penalty=1.0</code>.</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Ticker</th>
+            <th>Quality %</th>
+            <th>Reports</th>
+            <th>Retries</th>
+            <th>Ungrounded $</th>
+            <th>LLM / Tools</th>
+            <th>Decode (t/s)</th>
+            <th>Tokens Out</th>
+            <th>Wall</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4 UD-Q4_K_S</td><td>NA.TO</td><td><strong style='color:#34d399'>99.0%</strong></td><td>7/7</td><td>0</td><td>0</td><td>40 / 67</td><td><strong>179.0</strong></td><td>143,174</td><td>13.9m</td><td><span class='pill'>Hold</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4 UD-Q4_K_S</td><td>NVDA</td><td><strong style='color:#34d399'>95.0%</strong></td><td>7/7</td><td>1</td><td>0</td><td>34 / 79</td><td><strong>176.4</strong></td><td>163,721</td><td>16.4m</td><td><span class='pill'>REVIEW</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4 UD-Q4_K_S</td><td>ANT</td><td><strong style='color:#fbbf24'>90.0%</strong></td><td>7/7</td><td>2</td><td>0</td><td>33 / 35</td><td><strong>179.0</strong></td><td>129,512</td><td>12.8m</td><td><span class='pill'>REVIEW</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4 UD-Q5_K_XL</td><td>NA.TO</td><td><strong style='color:#34d399'>95.0%</strong></td><td>7/7</td><td>1</td><td>0</td><td>38 / 55</td><td><strong>169.6</strong></td><td>156,944</td><td>16.1m</td><td><span class='pill'>Hold</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4 UD-Q5_K_XL</td><td>NVDA</td><td><strong style='color:#fbbf24'>90.0%</strong></td><td>7/7</td><td>2</td><td>0</td><td>37 / 68</td><td><strong>171.6</strong></td><td>172,587</td><td>17.8m</td><td><span class='pill'>REVIEW</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4 UD-Q5_K_XL</td><td>ANT</td><td><strong style='color:#fbbf24'>90.0%</strong></td><td>7/7</td><td>2</td><td>0</td><td>37 / 45</td><td><strong>174.6</strong></td><td>124,113</td><td>12.5m</td><td><span class='pill'>Hold</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4 UD-Q6_K_XL</td><td>NA.TO</td><td><strong style='color:#34d399'>95.0%</strong></td><td>7/7</td><td>1</td><td>0</td><td>35 / 47</td><td><strong>153.1</strong></td><td>126,399</td><td>16.5m</td><td><span class='pill'>REVIEW</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4 UD-Q6_K_XL</td><td>NVDA</td><td><strong style='color:#fbbf24'>85.1%</strong></td><td>6/7</td><td>1</td><td>0</td><td>60 / 233</td><td><strong>77.2</strong></td><td>218,133</td><td>53.5m</td><td><span class='pill'>REVIEW</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4 UD-Q6_K_XL</td><td>ANT</td><td><strong style='color:#34d399'>99.0%</strong></td><td>7/7</td><td>0</td><td>0</td><td>37 / 51</td><td><strong>67.6</strong></td><td>151,262</td><td>40.2m</td><td><span class='pill'>Hold</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8 UD-Q6_K_M</td><td>NA.TO</td><td><strong style='color:#fbbf24'>90.0%</strong></td><td>7/7</td><td>2</td><td>0</td><td>34 / 56</td><td><strong>106.1</strong></td><td>213,092</td><td>34.9m</td><td><span class='pill'>Hold</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8 UD-Q6_K_M</td><td>NVDA</td><td><strong style='color:#fbbf24'>90.0%</strong></td><td>7/7</td><td>2</td><td>0</td><td>31 / 72</td><td><strong>103.0</strong></td><td>242,680</td><td>42.3m</td><td><span class='pill'>REVIEW</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8 UD-Q6_K_M</td><td>ANT</td><td><strong style='color:#34d399'>95.0%</strong></td><td>7/7</td><td>1</td><td>0</td><td>35 / 60</td><td><strong>105.4</strong></td><td>191,530</td><td>31.6m</td><td><span class='pill'>Hold</span></td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6 UD-Q5_K_S</td><td>NA.TO</td><td><strong style='color:#34d399'>92.0%</strong></td><td>7/7</td><td>0</td><td>1</td><td>34 / 42</td><td><strong>277.9</strong></td><td>98,448</td><td>6.2m</td><td><span class='pill'>REVIEW</span></td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6 UD-Q5_K_S</td><td>NVDA</td><td><strong style='color:#f87171'>71.0%</strong></td><td>7/7</td><td>3</td><td>2</td><td>31 / 30</td><td><strong>272.6</strong></td><td>103,765</td><td>7.0m</td><td><span class='pill'>REVIEW</span></td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6 UD-Q5_K_S</td><td>ANT</td><td><strong style='color:#f87171'>74.0%</strong></td><td>7/7</td><td>3</td><td>1</td><td>31 / 20</td><td><strong>280.2</strong></td><td>105,314</td><td>6.7m</td><td><span class='pill'>REVIEW</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Quality Rubric &amp; Key Findings</h2>
+      <div class="notes">
+        <div><strong>Why Qwen4 UD-Q4_K_S &amp; UD-Q5_K_XL Win on Pareto Frontier:</strong> Both scored <strong>0 ungrounded $</strong>, <strong>0 CJK glitches</strong>, and <strong>7/7 complete reports</strong> across all 3 tickers while finishing in <strong>43.1–46.5 min</strong> (2.34–2.52× faster than <code>Qwen3.8</code>'s 108.8 min).</div>
+        <div><strong>Why Qwen4 UD-Q6_K_XL Dropped on NVDA:</strong> Aside from 32 GB VRAM spill (dropping decode to 67–77 t/s), its <code>Fundamentals Analyst</code> looped to the 20-round tool cap (<code>calculate_verified x179</code>) on <code>NVDA</code> and left <code>fundamentals_report</code> empty (0 chars), pulling its NVDA quality score down.</div>
+        <div><strong>Why Qwen3.6 Q5_K_S Scored Lower Despite Blazing Speed:</strong> Fastest by far (<strong>19.9 min</strong>, 276.9 t/s), but incurred <strong>4 ungrounded $ flags</strong> (rounded targets/stops), <strong>6 schema validation retries</strong>, lighter synthesis depth, and only 20 tool calls on <code>ANT</code>.</div>
+      </div>
+    </div>
+
+    <div class="footer">Built with <strong>Chart.js v4.4.7</strong> · Hardware: NVIDIA RTX 5090 (32 GB) + AMD Ryzen 7 7700 + 64 GB DDR5</div>
+  </div>
+
+  <script>
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = '#1e293b';
+    const tickers = ["NA.TO", "NVDA", "ANT"];
+    const opts = (yLabel, minY = 0, maxY = undefined) => ({
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
+      scales: { x: { grid: { display: false } }, y: { min: minY, max: maxY, title: { display: true, text: yLabel } } }
+    });
+
+    new Chart(document.getElementById('qualityTickerChart'), {
+      type: 'bar', data: { labels: tickers, datasets: [{"label": "Qwen4 UD-Q4_K_S", "data": [99.0, 95.0, 90.0], "backgroundColor": "#38bdf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q5_K_XL", "data": [95.0, 90.0, 90.0], "backgroundColor": "#818cf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q6_K_XL", "data": [95.0, 85.1, 99.0], "backgroundColor": "#a78bfa", "borderRadius": 6}, {"label": "Qwen3.8 UD-Q6_K_M", "data": [90.0, 90.0, 95.0], "backgroundColor": "#f472b6", "borderRadius": 6}, {"label": "Qwen3.6 UD-Q5_K_S", "data": [92.0, 71.0, 74.0], "backgroundColor": "#34d399", "borderRadius": 6}] }, options: opts('Quality Score (%)', 60, 100)
+    });
+
+    new Chart(document.getElementById('qualityAvgChart'), {
+      type: 'bar',
+      data: { labels: ["Qwen4 UD-Q4_K_S", "Qwen4 UD-Q5_K_XL", "Qwen4 UD-Q6_K_XL", "Qwen3.8 UD-Q6_K_M", "Qwen3.6 UD-Q5_K_S"], datasets: [{ label: '3-Ticker Average Quality (%)', data: [94.7, 91.7, 93.0, 91.7, 79.0], backgroundColor: ["#38bdf8", "#818cf8", "#a78bfa", "#f472b6", "#34d399"], borderRadius: 6 }] },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { min: 60, max: 100, title: { display: true, text: 'Average Quality (%)' } }, y: { grid: { display: false } } }
+      }
+    });
+
+    new Chart(document.getElementById('paretoChart'), {
+      type: 'scatter',
+      data: { datasets: [{"label": "Qwen4 UD-Q4_K_S", "data": [{"x": 43.1, "y": 94.7}], "backgroundColor": "#38bdf8", "borderColor": "#ffffff", "borderWidth": 1.5, "pointRadius": 9, "pointHoverRadius": 12}, {"label": "Qwen4 UD-Q5_K_XL", "data": [{"x": 46.5, "y": 91.7}], "backgroundColor": "#818cf8", "borderColor": "#ffffff", "borderWidth": 1.5, "pointRadius": 9, "pointHoverRadius": 12}, {"label": "Qwen4 UD-Q6_K_XL", "data": [{"x": 110.2, "y": 93.0}], "backgroundColor": "#a78bfa", "borderColor": "#ffffff", "borderWidth": 1.5, "pointRadius": 9, "pointHoverRadius": 12}, {"label": "Qwen3.8 UD-Q6_K_M", "data": [{"x": 108.8, "y": 91.7}], "backgroundColor": "#f472b6", "borderColor": "#ffffff", "borderWidth": 1.5, "pointRadius": 9, "pointHoverRadius": 12}, {"label": "Qwen3.6 UD-Q5_K_S", "data": [{"x": 19.9, "y": 79.0}], "backgroundColor": "#34d399", "borderColor": "#ffffff", "borderWidth": 1.5, "pointRadius": 9, "pointHoverRadius": 12}] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
+        scales: {
+          x: { min: 0, max: 120, title: { display: true, text: 'Total 3-Ticker Wall Time (minutes, lower is faster)' } },
+          y: { min: 70, max: 100, title: { display: true, text: 'Average Quality (%)' } }
+        }
+      }
+    });
+
+    new Chart(document.getElementById('radarChart'), {
+      type: 'radar',
+      data: {
+        labels: ['Grounding (30%)', 'Completeness (25%)', 'Schema (20%)', 'Discipline (15%)', 'Tool Efficiency (10%)'],
+        datasets: [{"label": "Qwen4 UD-Q4_K_S", "data": [100.0, 98.8, 75.0, 100.0, 100.0], "borderColor": "#38bdf8", "backgroundColor": "#38bdf822", "pointBackgroundColor": "#38bdf8", "borderWidth": 2}, {"label": "Qwen4 UD-Q5_K_XL", "data": [100.0, 100.0, 58.5, 100.0, 100.0], "borderColor": "#818cf8", "backgroundColor": "#818cf822", "pointBackgroundColor": "#818cf8", "borderWidth": 2}, {"label": "Qwen4 UD-Q6_K_XL", "data": [100.0, 94.8, 83.5, 100.0, 77.0], "borderColor": "#a78bfa", "backgroundColor": "#a78bfa22", "pointBackgroundColor": "#a78bfa", "borderWidth": 2}, {"label": "Qwen3.8 UD-Q6_K_M", "data": [100.0, 100.0, 58.5, 100.0, 100.0], "borderColor": "#f472b6", "backgroundColor": "#f472b622", "pointBackgroundColor": "#f472b6", "borderWidth": 2}, {"label": "Qwen3.6 UD-Q5_K_S", "data": [77.7, 90.8, 50.0, 100.0, 80.0], "borderColor": "#34d399", "backgroundColor": "#34d39922", "pointBackgroundColor": "#34d399", "borderWidth": 2}]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
+        scales: { r: { min: 50, max: 100, grid: { color: '#1e293b' }, angleLines: { color: '#1e293b' }, pointLabels: { color: '#cbd5e1', font: { size: 11 } } } }
+      }
+    });
+
+    new Chart(document.getElementById('wallChart'), { type: 'bar', data: { labels: tickers, datasets: [{"label": "Qwen4 UD-Q4_K_S", "data": [13.92, 16.44, 12.76], "backgroundColor": "#38bdf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q5_K_XL", "data": [16.11, 17.85, 12.54], "backgroundColor": "#818cf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q6_K_XL", "data": [16.55, 53.46, 40.22], "backgroundColor": "#a78bfa", "borderRadius": 6}, {"label": "Qwen3.8 UD-Q6_K_M", "data": [34.93, 42.29, 31.61], "backgroundColor": "#f472b6", "borderRadius": 6}, {"label": "Qwen3.6 UD-Q5_K_S", "data": [6.21, 6.99, 6.72], "backgroundColor": "#34d399", "borderRadius": 6}] }, options: opts('Minutes (lower is faster)') });
+    new Chart(document.getElementById('tgChart'), { type: 'bar', data: { labels: tickers, datasets: [{"label": "Qwen4 UD-Q4_K_S", "data": [179.0, 176.4, 179.0], "backgroundColor": "#38bdf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q5_K_XL", "data": [169.6, 171.6, 174.6], "backgroundColor": "#818cf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q6_K_XL", "data": [153.1, 77.2, 67.6], "backgroundColor": "#a78bfa", "borderRadius": 6}, {"label": "Qwen3.8 UD-Q6_K_M", "data": [106.1, 103.0, 105.4], "backgroundColor": "#f472b6", "borderRadius": 6}, {"label": "Qwen3.6 UD-Q5_K_S", "data": [277.9, 272.6, 280.2], "backgroundColor": "#34d399", "borderRadius": 6}] }, options: opts('Tokens / sec') });
+    new Chart(document.getElementById('tokChart'), { type: 'bar', data: { labels: tickers, datasets: [{"label": "Qwen4 UD-Q4_K_S", "data": [143174, 163721, 129512], "backgroundColor": "#38bdf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q5_K_XL", "data": [156944, 172587, 124113], "backgroundColor": "#818cf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q6_K_XL", "data": [126399, 218133, 151262], "backgroundColor": "#a78bfa", "borderRadius": 6}, {"label": "Qwen3.8 UD-Q6_K_M", "data": [213092, 242680, 191530], "backgroundColor": "#f472b6", "borderRadius": 6}, {"label": "Qwen3.6 UD-Q5_K_S", "data": [98448, 103765, 105314], "backgroundColor": "#34d399", "borderRadius": 6}] }, options: opts('Total Predicted Tokens') });
+    new Chart(document.getElementById('ppChart'), { type: 'bar', data: { labels: tickers, datasets: [{"label": "Qwen4 UD-Q4_K_S", "data": [6410.5, 6774.5, 6970.7], "backgroundColor": "#38bdf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q5_K_XL", "data": [6134.2, 6465.7, 6641.7], "backgroundColor": "#818cf8", "borderRadius": 6}, {"label": "Qwen4 UD-Q6_K_XL", "data": [1438.5, 1434.8, 1447.3], "backgroundColor": "#a78bfa", "borderRadius": 6}, {"label": "Qwen3.8 UD-Q6_K_M", "data": [2947.6, 2727.4, 2996.2], "backgroundColor": "#f472b6", "borderRadius": 6}, {"label": "Qwen3.6 UD-Q5_K_S", "data": [8357.7, 8087.2, 8886.1], "backgroundColor": "#34d399", "borderRadius": 6}] }, options: opts('Prompt Tokens / sec') });
+  </script>
+</body>
+</html>

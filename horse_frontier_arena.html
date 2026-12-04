@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horse Frontier Arena — Local 3D Horse Benchmark (RTX 5090)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --bg: #0b0f19; --card: #121826; --border: #1e293b; --text: #f1f5f9; --muted: #94a3b8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172036 0%, var(--bg) 55%);
+      color: var(--text); padding: 28px 22px 48px;
+    }
+    .container { max-width: 1400px; margin: 0 auto; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #38bdf8; margin-bottom: 4px; }
+    h1 { font-size: 26px; font-weight: 800; }
+    .sub { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 22px; }
+    .arena-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-top { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+    h3 { font-size: 15px; font-weight: 700; }
+    .meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .meta strong { color: var(--text); }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .pill.ok { background: rgba(52,211,153,0.15); color: #34d399; }
+    .pill.warn { background: rgba(251,191,36,0.15); color: #fbbf24; }
+    .btn { font-size: 12px; font-weight: 600; color: #bae6fd; text-decoration: none; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3); padding: 4px 10px; border-radius: 8px; }
+    iframe { width: 100%; height: 420px; border: none; background: #070a12; }
+    .charts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+    .chart-card h2 { font-size: 15px; margin-bottom: 12px; }
+    .chart-wrap { position: relative; height: 220px; }
+    .footer { margin-top: 20px; text-align: center; font-size: 12px; color: var(--muted); }
+    @media (max-width: 900px) { .grid, .charts { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="eyebrow">Procedural 3D Kinematics · Zero External Assets · Single-File Three.js</div>
+        <h1>🐎 Horse Frontier Arena — Local Qwen Showdown (RTX 5090)</h1>
+        <div class="sub">Drag inside any viewport to orbit the camera · Scroll to zoom · Built with llama.cpp b12973 (CUDA 13.5 + MTP)</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      
+        <div class="arena-card">
+          <div class="card-top">
+            <div>
+              <h3><span class="dot" style="background:#818cf8"></span>Qwen4-35B-A3B UD-Q5_K_XL</h3>
+              <div class="meta">35.61s · <strong>198.8 t/s</strong> · 7,017 tok · 375 lines</div>
+            </div>
+            <div class="actions">
+              <span class='pill ok'>Valid HTML + Loop</span>
+              <a class="btn" href="horse_qwen4_q5_k_xl.html" target="_blank">Fullscreen ↗</a>
+            </div>
+          </div>
+          <iframe src="horse_qwen4_q5_k_xl.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+        <div class="arena-card">
+          <div class="card-top">
+            <div>
+              <h3><span class="dot" style="background:#38bdf8"></span>Qwen4-35B-A3B UD-Q4_K_S</h3>
+              <div class="meta">40.36s · <strong>202.6 t/s</strong> · 8,082 tok · 294 lines</div>
+            </div>
+            <div class="actions">
+              <span class='pill ok'>Valid HTML + Loop</span>
+              <a class="btn" href="horse_qwen4_q4_k_s.html" target="_blank">Fullscreen ↗</a>
+            </div>
+          </div>
+          <iframe src="horse_qwen4_q4_k_s.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+        <div class="arena-card">
+          <div class="card-top">
+            <div>
+              <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M</h3>
+              <div class="meta">166.34s · <strong>98.7 t/s</strong> · 16,384 tok · 0 lines</div>
+            </div>
+            <div class="actions">
+              <span class='pill warn'>Check Output</span>
+              <a class="btn" href="horse_qwen38_q6_k_m.html" target="_blank">Fullscreen ↗</a>
+            </div>
+          </div>
+          <iframe src="horse_qwen38_q6_k_m.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+        <div class="arena-card">
+          <div class="card-top">
+            <div>
+              <h3><span class="dot" style="background:#34d399"></span>Qwen3.6-35B-A3B UD-Q5_K_S</h3>
+              <div class="meta">26.92s · <strong>358.3 t/s</strong> · 9,487 tok · 751 lines</div>
+            </div>
+            <div class="actions">
+              <span class='pill ok'>Valid HTML + Loop</span>
+              <a class="btn" href="horse_qwen36_q5_k_s.html" target="_blank">Fullscreen ↗</a>
+            </div>
+          </div>
+          <iframe src="horse_qwen36_q5_k_s.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-card">
+        <h2>Generation Speed (tok/s, higher is better)</h2>
+        <div class="chart-wrap"><canvas id="tgChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h2>Total Tokens Generated (Thinking + Code)</h2>
+        <div class="chart-wrap"><canvas id="tokChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="footer">Built with <strong>Three.js</strong> + <strong>Chart.js v4.4.7</strong> · RTX 5090 32 GB</div>
+  </div>
+  <script>
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = '#1e293b';
+    const labels = ["Qwen4-35B-A3B UD-Q5_K_XL", "Qwen4-35B-A3B UD-Q4_K_S", "Qwen3.8-27B UD-Q6_K_M", "Qwen3.6-35B-A3B UD-Q5_K_S"], colors = ["#818cf8", "#38bdf8", "#f472b6", "#34d399"];
+    const mk = (id, data, label) => new Chart(document.getElementById(id), {
+      type: 'bar',
+      data: { labels, datasets: [{ label, data, backgroundColor: colors, borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true } } }
+    });
+    mk('tgChart', [198.8, 202.6, 98.7, 358.3], 'Tokens/s');
+    mk('tokChart', [7017, 8082, 16384, 9487], 'Total Tokens');
+  </script>
+</body>
+</html>

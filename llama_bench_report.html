@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>llama-bench Raw Throughput (0K → 96K Context) — RTX 5090</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --bg: #0b0f19; --card: #121826; --border: #1e293b; --text: #f1f5f9; --muted: #94a3b8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172036 0%, var(--bg) 55%);
+      color: var(--text); padding: 32px 24px 52px; line-height: 1.5;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #38bdf8; margin-bottom: 6px; }
+    h1 { font-size: 26px; font-weight: 800; }
+    .sub { color: var(--muted); font-size: 13.5px; margin-top: 5px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge { background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25); color: #bae6fd; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; }
+    .card h2 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+    .chart-wrap { position: relative; height: 290px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.2px; }
+    th, td { padding: 9px 11px; text-align: right; border-bottom: 1px solid var(--border); }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+    .footer { margin-top: 18px; text-align: center; font-size: 12px; color: var(--muted); }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="eyebrow">Standardized Raw Silicon Throughput · llama-bench (No MTP / No HTTP Overhead)</div>
+        <h1>⚡ llama-bench Context Scaling (32K → 96K / 98,304)</h1>
+        <div class="sub">5 Models · pp512 &amp; tg128 · 3 Repetitions (Mean ± Stddev) · Flash Attention · KV Q8_0 · Batch 2048 · 8 Threads</div>
+      </div>
+      <div class="badges">
+        <span class="badge">RTX 5090 32 GB</span>
+        <span class="badge">llama.cpp b12973 (CUDA 13.5)</span>
+        <span class="badge">Max Depth: 98,304 (96K)</span>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Token Generation (tg128) vs. Context Depth (tok/s)</h2>
+        <div class="desc">Base raw decode speed without MTP speculative decoding (higher is better).</div>
+        <div class="chart-wrap"><canvas id="tgChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Prompt Processing (pp512) vs. Context Depth (tok/s)</h2>
+        <div class="desc">Prefill throughput at 32K, 64K, and 96K (98,304) context depth.</div>
+        <div class="chart-wrap"><canvas id="ppChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Complete llama-bench Raw Throughput Matrix</h2>
+      <div class="desc">Flags: <code>-ngl 999 -fa 1 -b 2048 -t 8 -ctk q8_0 -ctv q8_0 -p 512 -n 128 -r 3</code> (+ <code>-ot per_layer_token_embd=CPU</code> for Qwen4).</div>
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Context Depth</th><th>Model Size</th><th>pp512 (tok/s)</th><th>tg128 (tok/s)</th></tr>
+        </thead>
+        <tbody><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S</td><td>32K</td><td>31.82 GiB</td><td>4,130.0 ± 98.3</td><td><strong>155.3</strong> ± 3.8</td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S</td><td>64K</td><td>31.82 GiB</td><td>4,543.7 ± 127.4</td><td><strong>141.2</strong> ± 1.2</td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S</td><td>96K (98304)</td><td>31.82 GiB</td><td>4,669.2 ± 190.1</td><td><strong>129.3</strong> ± 3.4</td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL</td><td>32K</td><td>—</td><td>OOM / N/A</td><td>OOM / N/A</td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL</td><td>64K</td><td>—</td><td>OOM / N/A</td><td>OOM / N/A</td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL</td><td>96K (98304)</td><td>—</td><td>OOM / N/A</td><td>OOM / N/A</td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL</td><td>32K</td><td>—</td><td>OOM / N/A</td><td>OOM / N/A</td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL</td><td>64K</td><td>—</td><td>OOM / N/A</td><td>OOM / N/A</td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL</td><td>96K (98304)</td><td>—</td><td>OOM / N/A</td><td>OOM / N/A</td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M</td><td>32K</td><td>21.49 GiB</td><td>2,933.2 ± 67.2</td><td><strong>58.7</strong> ± 0.1</td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M</td><td>64K</td><td>21.49 GiB</td><td>2,359.1 ± 32.2</td><td><strong>53.5</strong> ± 0.1</td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M</td><td>96K (98304)</td><td>21.49 GiB</td><td>1,947.7 ± 34.1</td><td><strong>49.0</strong> ± 0.1</td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6-35B-A3B UD-Q5_K_S</td><td>32K</td><td>23.77 GiB</td><td>9,295.1 ± 628.7</td><td><strong>231.9</strong> ± 3.8</td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6-35B-A3B UD-Q5_K_S</td><td>64K</td><td>23.77 GiB</td><td>7,166.9 ± 590.8</td><td><strong>201.6</strong> ± 1.8</td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6-35B-A3B UD-Q5_K_S</td><td>96K (98304)</td><td>23.77 GiB</td><td>6,174.1 ± 293.4</td><td><strong>176.2</strong> ± 2.5</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="footer">Built with <strong>Chart.js v4.4.7</strong> · NVIDIA RTX 5090 (32 GB) + AMD Ryzen 7 7700 + 64 GB DDR5</div>
+  </div>
+  <script>
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = '#1e293b';
+    const labels = ["32K", "64K", "96K (98304)"];
+    const mkOpts = (yTitle) => ({
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: yTitle } } }
+    });
+    new Chart(document.getElementById('tgChart'), { type: 'line', data: { labels, datasets: [{"label": "Qwen4-35B-A3B UD-Q4_K_S", "data": [155.32, 141.16, 129.33], "borderColor": "#38bdf8", "backgroundColor": "#38bdf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen4-35B-A3B UD-Q5_K_XL", "data": [null, null, null], "borderColor": "#818cf8", "backgroundColor": "#818cf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen4-35B-A3B UD-Q6_K_XL", "data": [null, null, null], "borderColor": "#a78bfa", "backgroundColor": "#a78bfa", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.8-27B UD-Q6_K_M", "data": [58.67, 53.54, 49.02], "borderColor": "#f472b6", "backgroundColor": "#f472b6", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.6-35B-A3B UD-Q5_K_S", "data": [231.86, 201.56, 176.22], "borderColor": "#34d399", "backgroundColor": "#34d399", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}] }, options: mkOpts('Decode Tokens / sec (tg128)') });
+    new Chart(document.getElementById('ppChart'), { type: 'line', data: { labels, datasets: [{"label": "Qwen4-35B-A3B UD-Q4_K_S", "data": [4130.03, 4543.72, 4669.16], "borderColor": "#38bdf8", "backgroundColor": "#38bdf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen4-35B-A3B UD-Q5_K_XL", "data": [null, null, null], "borderColor": "#818cf8", "backgroundColor": "#818cf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen4-35B-A3B UD-Q6_K_XL", "data": [null, null, null], "borderColor": "#a78bfa", "backgroundColor": "#a78bfa", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.8-27B UD-Q6_K_M", "data": [2933.17, 2359.13, 1947.71], "borderColor": "#f472b6", "backgroundColor": "#f472b6", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.6-35B-A3B UD-Q5_K_S", "data": [9295.09, 7166.94, 6174.1], "borderColor": "#34d399", "backgroundColor": "#34d399", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}] }, options: mkOpts('Prefill Tokens / sec (pp512)') });
+  </script>
+</body>
+</html>

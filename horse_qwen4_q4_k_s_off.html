@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Low-Poly Galloping Horse</title>
+<style>
+*{margin:0;padding:0}
+body{overflow:hidden;background:#000}
+canvas{display:block}
+</style>
+</head>
+<body>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import*as THREE from'three';
+import{OrbitControls}from'three/addons/controls/OrbitControls.js';
+
+/* ═══════════════ SCENE SETUP ═══════════════ */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x7ec8e3);
+scene.fog=new THREE.FogExp2(0x7ec8e3,.012);
+
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,200);
+camera.position.set(5,3.5,6);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+document.body.appendChild(renderer.domElement);
+
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,1.5,0);
+controls.enableDamping=true;
+controls.dampingFactor=.08;
+controls.maxPolarAngle=Math.PI/2.05;
+controls.minDistance=3;
+controls.maxDistance=20;
+controls.update();
+
+/* ═══════════════ LIGHTING ═══════════════ */
+scene.add(new THREE.AmbientLight(0x8090b0,.5));
+scene.add(new THREE.HemisphereLight(0x87ceeb,0x556b2f,.4));
+
+const sun=new THREE.DirectionalLight(0xfff5e0,1.8);
+sun.position.set(6,10,4);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+const s=8;
+sun.shadow.camera.left=-s;sun.shadow.camera.right=s;
+sun.shadow.camera.top=s;sun.shadow.camera.bottom=-s;
+sun.shadow.camera.near=.5;sun.shadow.camera.far=30;
+sun.shadow.bias=-.001;
+scene.add(sun);
+
+const fill=new THREE.DirectionalLight(0x6080c0,.3);
+fill.position.set(-4,4,-3);
+scene.add(fill);
+
+/* ═══════════════ MATERIALS ═══════════════ */
+const M={
+  body:new THREE.MeshStandardMaterial({color:0x8B5E3C,flatShading:true}),
+  dark:new THREE.MeshStandardMaterial({color:0x5C3A1E,flatShading:true}),
+  mane:new THREE.MeshStandardMaterial({color:0x2A1505,flatShading:true}),
+  hoof:new THREE.MeshStandardMaterial({color:0x1a1a1a,flatShading:true}),
+  eye:new THREE.MeshStandardMaterial({color:0x0a0a0a,flatShading:true}),
+  white:new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true}),
+  ground:new THREE.MeshStandardMaterial({color:0x4a8c3f,flatShading:true}),
+  grass:new THREE.MeshStandardMaterial({color:0x3a7c2f,flatShading:true,side:THREE.DoubleSide}),
+  rock:new THREE.MeshStandardMaterial({color:0x888888,flatShading:true}),
+};
+
+/* ═══════════════ HELPERS ═══════════════ */
+function mesh(geo,mat){const m=new THREE.Mesh(geo,mat);m.castShadow=true;return m}
+
+/* ═══════════════ BUILD HORSE ═══════════════ */
+const horse=new THREE.Group();
+const bodyGroup=new THREE.Group();
+bodyGroup.position.y=1.5;
+horse.add(bodyGroup);
+
+// ── Torso ──
+const torso=mesh(new THREE.BoxGeometry(1.7,.85,.75),M.body);
+bodyGroup.add(torso);
+
+// Chest bulge
+const chest=mesh(new THREE.BoxGeometry(.45,.75,.8),M.body);
+chest.position.set(.7,-.02,0);
+bodyGroup.add(chest);
+
+// Hip bulge
+const hip=mesh(new THREE.BoxGeometry(.4,.7,.78),M.body);
+hip.position.set(-.7,-.02,0);
+bodyGroup.add(hip);
+
+// Belly (slightly lighter)
+const belly=mesh(new THREE.BoxGeometry(1.2,.25,.7),M.body);
+belly.position.set(0,-.42,0);
+bodyGroup.add(belly);
+
+// ── Neck ──
+const neckGroup=new THREE.Group();
+neckGroup.position.set(.85,.35,0);
+bodyGroup.add(neckGroup);
+
+const neck=mesh(new THREE.BoxGeometry(.4,.85,.38),M.body);
+neck.position.set(.15,.35,0);
+neck.rotation.z=.6;
+neckGroup.add(neck);
+
+// ── Head ──
+const headGroup=new THREE.Group();
+headGroup.position.set(.55,.7,0);
+neckGroup.add(headGroup);
+
+const headMain=mesh(new THREE.BoxGeometry(.6,.38,.36),M.body);
+headMain.position.set(.2,0,0);
+headGroup.add(headMain);
+
+const snout=mesh(new THREE.BoxGeometry(.32,.26,.28),M.body);
+snout.position.set(.5,-.06,0);
+headGroup.add(snout);
+
+const jaw=mesh(new THREE.BoxGeometry(.25,.15,.3),M.body);
+jaw.position.set(.35,-.15,0);
+headGroup.add(jaw);
+
+// Nostrils
+[-.06,.06].forEach(z=>{
+  const n=mesh(new THREE.BoxGeometry(.06,.05,.04),M.dark);
+  n.position.set(.66,-.08,z);
+  headGroup.add(n);
+});
+
+// Eyes
+[-.19,.19].forEach(z=>{
+  const e=mesh(new THREE.SphereGeometry(.04,4,4),M.eye);
+  e.position.set(.35,.08,z);
+  headGroup.add(e);
+  const w=mesh(new THREE.SphereGeometry(.02,4,4),M.white);
+  w.position.set(.37,.09,z+(z>0?.02:-.02));
+  headGroup.add(w);
+});
+
+// ── Ears ──
+const earL=mesh(new THREE.ConeGeometry(.05,.18,4),M.body);
+earL.position.set(.1,.25,-.12);
+earL.rotation.x=-.15;
+headGroup.add(earL);
+
+const earR=mesh(new THREE.ConeGeometry(.05,.18,4),M.body);
+earR.position.set(.1,.25,.12);
+earR.rotation.x=.15;
+headGroup.add(earR);
+
+// Inner ears
+const earLi=mesh(new THREE.ConeGeometry(.03,.12,4),M.dark);
+earLi.position.set(.12,.25,-.12);
+earLi.rotation.x=-.15;
+headGroup.add(earLi);
+const earRi=mesh(new THREE.ConeGeometry(.03,.12,4),M.dark);
+earRi.position.set(.12,.25,.12);
+earRi.rotation.x=.15;
+headGroup.add(earRi);
+
+// ── Mane ──
+const maneParts=[];
+for(let i=0;i<8;i++){
+  const t=i/7;
+  const sz=.08+t*.06;
+  const m=mesh(new THREE.ConeGeometry(sz,.15+sz,4),M.mane);
+  const x=.85+t*.55+Math.sin(t*.6)*.15;
+  const y=.35+t*.55+Math.sin(t*.8)*.1;
+  m.position.set(x,y,0);
+  m.rotation.z=-.3+t*.2;
+  m.rotation.x=(Math.random()-.5)*.3;
+  bodyGroup.add(m);
+  maneParts.push({mesh:m,ox:x,oy:y,phase:i*.5});
+}
+
+// Forelock
+const forelock=mesh(new THREE.ConeGeometry(.06,.2,4),M.mane);
+forelock.position.set(.15,.3,0);
+forelock.rotation.z=-.5;
+headGroup.add(forelock);
+
+/* ═══════════════ LEGS ═══════════════ */
+function createLeg(upperX,upperZ,upperLen,lowerLen,isFront){
+  const hipPivot=new THREE.Group();
+  hipPivot.position.set(upperX,-.35,upperZ);
+
+  const upper=mesh(new THREE.BoxGeometry(.2,upperLen,.2),M.body);
+  upper.position.y=-upperLen/2;
+  hipPivot.add(upper);
+
+  const kneePivot=new THREE.Group();
+  kneePivot.position.y=-upperLen;
+  hipPivot.add(kneePivot);
+
+  const lower=mesh(new THREE.BoxGeometry(.15,lowerLen,.15),M.body);
+  lower.position.y=-lowerLen/2;
+  kneePivot.add(lower);
+
+  const hoofPivot=new THREE.Group();
+  hoofPivot.position.y=-lowerLen;
+  kneePivot.add(hoofPivot);
+
+  const hoof=mesh(new THREE.BoxGeometry(.16,.1,.18),M.hoof);
+  hoof.position.y=-.05;
+  hoofPivot.add(hoof);
+
+  bodyGroup.add(hipPivot);
+  return{hipPivot,kneePivot,hoofPivot,isFront};
+}
+
+const legs=[
+  createLeg(.55,-.28,.5,.45,true),   // front-left
+  createLeg(.55,.28,.5,.45,true),    // front-right
+  createLeg(-.55,-.28,.5,.5,false),  // back-left
+  createLeg(-.55,.28,.5,.5,false),   // back-right
+];
+
+/* ═══════════════ TAIL ═══════════════ */
+const tailGroup=new THREE.Group();
+tailGroup.position.set(-.9,.25,0);
+bodyGroup.add(tailGroup);
+
+const tailSegs=[];
+let parent=tailGroup;
+for(let i=0;i<5;i++){
+  const seg=new THREE.Group();
+  seg.position.y=i===0?0:-.22;
+  const r=.06-.008*i;
+  const m=mesh(new THREE.BoxGeometry(.12-i*.015,.24,r),M.mane);
+  m.position.y=-.12;
+  seg.add(m);
+  parent.add(seg);
+  parent=seg;
+  tailSegs.push(seg);
+}
+// Tail tip (wider, flowing)
+const tailTip=mesh(new THREE.ConeGeometry(.08,.25,4),M.mane);
+tailTip.position.y=-.15;
+tailTip.rotation.x=Math.PI;
+parent.add(tailTip);
+
+/* ═══════════════ GROUND ═══════════════ */
+const groundGeo=new THREE.PlaneGeometry(80,80,40,40);
+const ground=new THREE.Mesh(groundGeo,M.ground);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
+
+// Vertex displacement for low-poly terrain look
+const pos=groundGeo.attributes.position;
+for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),y=pos.getY(i);
+  pos.setZ(i,Math.sin(x*.3)*Math.cos(y*.3)*.15+Math.random()*.05);
+}
+groundGeo.computeVertexNormals();
+
+/* ═══════════════ SCENERY ═══════════════ */
+const scenery=[];
+function addScenery(){
+  for(let i=0;i<60;i++){
+    const x=(Math.random()-.5)*60;
+    const z=(Math.random()-.5)*60;
+    if(Math.abs(x)<2&&Math.abs(z)<2)continue;
+    const r=Math.random();
+    if(r<.5){
+      // Grass tuft
+      const g=mesh(new THREE.ConeGeometry(.05+Math.random()*.08,.2+Math.random()*.3,3),M.grass);
+      g.position.set(x,.1+Math.random()*.05,z);
+      g.rotation.set((Math.random()-.5)*.3,Math.random()*Math.PI,(Math.random()-.5)*.3);
+      scene.add(g);
+      scenery.push(g);
+    }else if(r<.75){
+      // Small rock
+      const s2=.05+Math.random()*.15;
+      const rk=mesh(new THREE.DodecahedronGeometry(s2,0),M.rock);
+      rk.position.set(x,s2*.4,z);
+      rk.rotation.set(Math.random(),Math.random(),Math.random());
+      scene.add(rk);
+      scenery.push(rk);
+    }else if(r<.85){
+      // Tree (simple)
+      const tg=new THREE.Group();
+      const trunk=mesh(new THREE.CylinderGeometry(.08,.12,.8+Math.random()*.5,5),M.dark);
+      trunk.position.y=.5;
+      tg.add(trunk);
+      const canopy=mesh(new THREE.ConeGeometry(.4+Math.random()*.3,.8+Math.random()*.5,5),M.grass);
+      canopy.position.y=1.2+Math.random()*.3;
+      tg.add(canopy);
+      tg.position.set(x,0,z);
+      scene.add(tg);
+      scenery.push(tg);
+    }else{
+      // Flower
+      const fg=new THREE.Group();
+      const stem=mesh(new THREE.CylinderGeometry(.01,.01,.2,3),M.grass);
+      stem.position.y=.1;
+      fg.add(stem);
+      const colors=[0xff6b6b,0xffd93d,0xff8ccf,0xc084fc,0xffa94d];
+      const fm=new THREE.MeshStandardMaterial({color:colors[Math.floor(Math.random()*colors.length)],flatShading:true});
+      const petal=mesh(new THREE.SphereGeometry(.04,4,3),fm);
+      petal.position.y=.22;
+      fg.add(petal);
+      fg.position.set(x,0,z);
+      scene.add(fg);
+      scenery.push(fg);
+    }
+  }
+}
+addScenery();
+
+/* ═══════════════ GALLOP ANIMATION ═══════════════ */
+const GALLOP_SPEED=2.2;
+const clock=new THREE.Clock();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  const cycle=t*GALLOP_SPEED;
+
+  // ── Phase offsets for gallop (transverse canter pattern) ──
+  // Front-left leads, then front-right, then back-left, then back-right
+  const phases=[0, .15, .5, .65]; // FL, FR, BL, BR
+
+  // ── Body bob ──
+  const bobY=Math.sin(cycle*Math.PI*2)*.08+Math.sin(cycle*Math.PI*4)*.03;
+  const bobZ=Math.sin(cycle*Math.PI*2+.5)*.02;
+  const pitch=Math.sin(cycle*Math.PI*2+.3)*.04;
+  bodyGroup.position.y=1.5+bobY;
+  bodyGroup.position.z=bobZ;
+  bodyGroup.rotation.z=pitch;
+  bodyGroup.rotation.x=Math.sin(cycle*Math.PI*2+.8)*.02;
+
+  // ── Legs ──
+  legs.forEach((leg,i)=>{
+    const p=cycle+phases[i];
+    const pc=p%1;
+
+    // Hip rotation: swing forward and back
+    let hipAngle;
+    if(leg.isFront){
+      // Front legs: more extension forward, fold back during recovery
+      hipAngle=Math.sin(p*Math.PI*2)*.7;
+    }else{
+      // Back legs: push back powerfully
+      hipAngle=Math.sin(p*Math.PI*2)*.65-.1;
+    }
+    leg.hipPivot.rotation.x=hipAngle;
+
+    // Knee rotation: flex during recovery phase
+    let kneeAngle;
+    if(pc<.3){
+      // Extension/ground contact phase - relatively straight
+      kneeAngle=-.1-Math.max(0,Math.sin(pc/.3*Math.PI))*.15;
+    }else if(pc<.6){
+      // Lift phase - knee bends a lot
+      const lt=(pc-.3)/.3;
+      kneeAngle=-.15-Math.sin(lt*Math.PI)*1.2;
+    }else{
+      // Reach phase - knee extends forward
+      const lt=(pc-.6)/.4;
+      kneeAngle=-.15-Math.sin(lt*Math.PI)*.3;
+    }
+    leg.kneePivot.rotation.x=kneeAngle;
+
+    // Hoof: slight rotation to match ground
+    const hoofAngle=Math.sin(p*Math.PI*2+1)*.2;
+    leg.hoofPivot.rotation.x=hoofAngle;
+  });
+
+  // ── Neck & Head ──
+  const neckBob=Math.sin(cycle*Math.PI*2+.5)*.08;
+  const neckSway=Math.sin(cycle*Math.PI*2+.3)*.04;
+  neckGroup.rotation.z=neckBob-.1;
+  neckGroup.rotation.x=neckSway;
+
+  const headBob=Math.sin(cycle*Math.PI*2+1)*.1;
+  headGroup.rotation.z=headBob+.15;
+  headGroup.rotation.x=Math.sin(cycle*Math.PI*2+.7)*.05;
+
+  // ── Ear twitch ──
+  const earTwitch=Math.sin(t*7)*.15;
+  earL.rotation.x=-.15+earTwitch;
+  earR.rotation.x=.15-earTwitch;
+
+  // ── Mane flow ──
+  maneParts.forEach(mp=>{
+    mp.mesh.position.x=mp.ox+Math.sin(cycle*Math.PI*2+mp.phase)*.03;
+    mp.mesh.position.y=mp.oy+Math.cos(cycle*Math.PI*2+mp.phase*.7)*.02;
+    mp.mesh.rotation.x=Math.sin(cycle*Math.PI*2+mp.phase+1)*.2;
+    mp.mesh.rotation.z=-.3+Math.sin(cycle*Math.PI*3+mp.phase)*.15;
+  });
+
+  // ── Tail ──
+  tailGroup.rotation.x=Math.sin(cycle*Math.PI*2+.5)*.2+.3;
+  tailGroup.rotation.z=Math.sin(cycle*Math.PI*2+.8)*.15;
+  tailSegs.forEach((seg,i)=>{
+    seg.rotation.x=Math.sin(cycle*Math.PI*2+i*.4)*.12+.08;
+    seg.rotation.z=Math.sin(cycle*Math.PI*3+i*.5)*.1;
+  });
+
+  // ── Ground scroll ──
+  const scrollSpeed=1.5;
+  ground.position.z=(t*scrollSpeed)%2;
+
+  // ── Scenery scroll ──
+  scenery.forEach(obj=>{
+    obj.position.z+=scrollSpeed*clock.getDelta()*0; // already positioned
+    // Wrap scenery
+    if(obj.position.z>30)obj.position.z-=60;
+  });
+
+  controls.update();
+  renderer.render(scene,camera);
+}
+
+/* ═══════════════ RESIZE ═══════════════ */
+window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+animate();
+</script>
+</body>
+</html>

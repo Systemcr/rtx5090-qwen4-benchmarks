@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Low-Poly Galloping Horse</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #87b5d9; }
+  canvas { display: block; }
+  #info {
+    position: absolute; top: 10px; left: 0; width: 100%;
+    text-align: center; color: #fff; font-family: sans-serif;
+    font-size: 14px; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="info">Low-Poly Galloping Horse — drag to rotate, scroll to zoom</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Scene / renderer ----------
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b5d9);
+scene.fog = new THREE.Fog(0x87b5d9, 30, 90);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 200);
+camera.position.set(8, 5, 10);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.5, 0);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 4;
+controls.maxDistance = 40;
+
+// ---------- Lights ----------
+scene.add(new THREE.HemisphereLight(0xbfd9ff, 0x6a5a3a, 0.7));
+
+const sun = new THREE.DirectionalLight(0xfff2d9, 1.6);
+sun.position.set(10, 15, 7);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -12;
+sun.shadow.camera.right = 12;
+sun.shadow.camera.top = 12;
+sun.shadow.camera.bottom = -12;
+sun.shadow.camera.far = 50;
+scene.add(sun);
+
+// ---------- Ground (scrolling procedural texture) ----------
+function makeGroundTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#7aa35a';
+  g.fillRect(0, 0, 256, 256);
+  // patchy grass
+  for (let i = 0; i < 900; i++) {
+    const shade = 90 + Math.random() * 50;
+    g.fillStyle = `rgb(${shade*0.7|0}, ${shade|0}, ${shade*0.5|0})`;
+    g.fillRect(Math.random()*256, Math.random()*256, 3 + Math.random()*5, 2 + Math.random()*3);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(24, 24);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const groundTex = makeGroundTexture();
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(300, 300),
+  new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// ---------- Materials ----------
+const coat   = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, flatShading: true, roughness: 0.9 });
+const dark   = new THREE.MeshStandardMaterial({ color: 0x5a3a1a, flatShading: true, roughness: 0.9 });
+const hoofM  = new THREE.MeshStandardMaterial({ color: 0x2b2b2b, flatShading: true, roughness: 0.6 });
+const maneM  = new THREE.MeshStandardMaterial({ color: 0x3a2a15, flatShading: true, roughness: 0.95 });
+
+function part(geo, mat) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  return m;
+}
+
+// ---------- Horse ----------
+const horse = new THREE.Group();
+scene.add(horse);
+
+const bodyGroup = new THREE.Group();   // bob / pitch applies here
+horse.add(bodyGroup);
+
+// Torso
+const torso = part(new THREE.CylinderGeometry(0.65, 0.72, 2.4, 8), coat);
+torso.rotation.z = Math.PI / 2;
+bodyGroup.add(torso);
+
+// Chest & rump bulges for shape
+const chest = part(new THREE.SphereGeometry(0.72, 8, 6), coat);
+chest.position.set(1.0, 0.02, 0);
+chest.scale.set(0.8, 1, 1);
+bodyGroup.add(chest);
+
+const rump = part(new THREE.SphereGeometry(0.7, 8, 6), coat);
+rump.position.set(-1.05, 0.05, 0);
+rump.scale.set(0.85, 1, 1);
+bodyGroup.add(rump);
+
+// Neck
+const neckGroup = new THREE.Group();
+neckGroup.position.set(1.35, 0.45, 0);
+bodyGroup.add(neckGroup);
+const neck = part(new THREE.CylinderGeometry(0.28, 0.45, 1.4, 6), coat);
+neck.position.set(0.35, 0.55, 0);
+neck.rotation.z = -0.65;
+neckGroup.add(neck);
+
+// Head
+const headGroup = new THREE.Group();
+headGroup.position.set(0.85, 1.05, 0);
+neckGroup.add(headGroup);
+const skull = part(new THREE.BoxGeometry(0.45, 0.45, 0.42), coat);
+headGroup.add(skull);
+const snout = part(new THREE.BoxGeometry(0.55, 0.3, 0.28), dark);
+snout.position.set(0.45, -0.12, 0);
+headGroup.add(snout);
+const nose = part(new THREE.BoxGeometry(0.12, 0.18, 0.2), hoofM);
+nose.position.set(0.75, -0.14, 0);
+headGroup.add(nose);
+
+// Eyes
+for (const s of [-1, 1]) {
+  const eye = part(new THREE.SphereGeometry(0.05, 6, 5), hoofM);
+  eye.position.set(0.18, 0.08, 0.21 * s);
+  headGroup.add(eye);
+}
+
+// Ears
+for (const s of [-1, 1]) {
+  const ear = part(new THREE.ConeGeometry(0.08, 0.28, 4), coat);
+  ear.position.set(-0.05, 0.35, 0.15 * s);
+  ear.rotation.x = 0.15 * s;
+  headGroup.add(ear);
+}
+
+// Mane — a row of small cones along the neck
+const maneGroup = new THREE.Group();
+neckGroup.add(maneGroup);
+for (let i = 0; i < 7; i++) {
+  const t = i / 6;
+  const tuft = part(new THREE.ConeGeometry(0.09, 0.32, 4), maneM);
+  tuft.position.set(-0.12 + t * 0.9, 0.35 + t * 0.75, 0);
+  tuft.rotation.z = 0.9;
+  maneGroup.add(tuft);
+}
+// forelock
+const forelock = part(new THREE.ConeGeometry(0.07, 0.3, 4), maneM);
+forelock.position.set(0.15, 0.28, 0);
+forelock.rotation.z = 1.4;
+headGroup.add(forelock);
+
+// Tail
+const tailGroup = new THREE.Group();
+tailGroup.position.set(-1.65, 0.25, 0);
+bodyGroup.add(tailGroup);
+const tail = part(new THREE.CylinderGeometry(0.05, 0.14, 1.1, 5), maneM);
+tail.position.set(-0.25, -0.4, 0);
+tail.rotation.z = -0.6;
+tailGroup.add(tail);
+const tailTip = part(new THREE.CylinderGeometry(0.02, 0.08, 0.5, 5), maneM);
+tailTip.position.set(-0.65, -0.85, 0);
+tailTip.rotation.z = -0.3;
+tailGroup.add(tailTip);
+
+// ---------- Legs (multi-jointed: hip/shoulder -> upper -> knee -> lower -> hoof) ----------
+const legs = [];
+function makeLeg(x, z, front) {
+  const hip = new THREE.Group();
+  hip.position.set(x, -0.35, z);
+  bodyGroup.add(hip);
+
+  const upper = part(new THREE.CylinderGeometry(front ? 0.16 : 0.22, 0.12, 0.85, 5), coat);
+  upper.position.y = -0.42;
+  hip.add(upper);
+
+  const knee = new THREE.Group();
+  knee.position.y = -0.85;
+  hip.add(knee);
+
+  const lower = part(new THREE.CylinderGeometry(0.09, 0.07, 0.8, 5), dark);
+  lower.position.y = -0.4;
+  knee.add(lower);
+
+  const hoof = part(new THREE.CylinderGeometry(0.11, 0.13, 0.18, 6), hoofM);
+  hoof.position.y = -0.85;
+  knee.add(hoof);
+
+  legs.push({ hip, knee, front, phaseOffset: 0 });
+}
+// Gallop phasing (rotary gallop-ish): hind left/right then front right/left
+makeLeg( 1.0,  0.42, true);   // front right
+makeLeg( 1.0, -0.42, true);   // front left
+makeLeg(-1.05,  0.45, false); // hind right
+makeLeg(-1.05, -0.45, false); // hind left
+
+legs[0].phaseOffset = 0.0;
+legs[1].phaseOffset = 0.55;
+legs[2].phaseOffset = 1.15;
+legs[3].phaseOffset = 1.7;
+
+// ---------- Animation ----------
+const clock = new THREE.Clock();
+const GALLOP_FREQ = 3.2;   // strides per second-ish
+const TWO_PI = Math.PI * 2;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  const w = t * TWO_PI * GALLOP_FREQ;
+
+  // Legs
+  for (const leg of legs) {
+    const p = w + leg.phaseOffset * TWO_PI;
+    // Hip swing: extend forward then push back
+    leg.hip.rotation.z = Math.sin(p) * 0.75 + 0.1;
+    // Knee bend: folds during swing phase (when leg moves forward)
+    const bend = Math.max(0, Math.sin(p + 1.2)) * 1.3 + 0.15;
+    leg.knee.rotation.z = leg.front ? -bend : -bend; // bend backward
+    // slight knee orientation for hind hock feel
+    if (!leg.front) leg.hip.rotation.z += 0.15;
+  }
+
+  // Body bob & pitch (twice per stride for gallop bounce)
+  bodyGroup.position.y = 1.55 + Math.sin(w * 2 + 0.4) * 0.09;
+  bodyGroup.rotation.z = Math.sin(w + 1.0) * 0.06;
+
+  // Head bob & nod
+  neckGroup.rotation.z = Math.sin(w + 2.0) * 0.1 - 0.05;
+  headGroup.rotation.z = Math.sin(w + 2.6) * 0.12;
+
+  // Tail sway
+  tailGroup.rotation.x = Math.sin(w + 0.5) * 0.25;
+  tailGroup.rotation.z = Math.sin(w * 2) * 0.15;
+
+  // Mane flutter
+  maneGroup.children.forEach((tuft, i) => {
+    tuft.rotation.x = Math.sin(w * 2 + i) * 0.15;
+  });
+
+  // Scroll ground for illusion of running
+  const speed = 4.5;
+  groundTex.offset.y = (t * speed) / (300 / groundTex.repeat.y);
+  // tiny forward sway of whole horse
+  horse.position.z = Math.sin(t * 1.7) * 0.15;
+  horse.rotation.y = Math.sin(t * 0.9) * 0.03;
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

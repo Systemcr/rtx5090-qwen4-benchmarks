@@ -4,7 +4,7 @@ Interactive local inference benchmarks executed on **NVIDIA GeForce RTX 5090 (32
 
 ---
 
-> **Start here: [All runs & settings](https://systemcr.github.io/rtx5090-qwen4-benchmarks/all_benchmarks.html)** compares all 46 TradingAgents-Lab pipeline runs (reasoning off, low, high and xhigh; 10 model files; 4 tickers), the horse arena and llama-bench on one page, with the raw data in [`dataset.json`](dataset.json).
+> **Start here: [All runs & settings](https://systemcr.github.io/rtx5090-qwen4-benchmarks/all_benchmarks.html)** compares all 70 TradingAgents-Lab pipeline runs (reasoning off, low, high and xhigh; 10 model files; 4 tickers; the same 8 models × GOOGL, ANT, NVDA at both low and off), the horse arena and llama-bench on one page, with the raw data in [`dataset.json`](dataset.json).
 > It also corrects section 1 below: the stated sampling settings and `max_tokens=16384` were never applied in that batch (its profile's model name did not match, so llama-server defaults ran), Qwen3.8 ran at xhigh rather than high, the market data was only partly frozen, and the 0-100% quality score measured report length and keywords rather than accuracy.
 
 ## 🌐 Live Interactive Dashboards (GitHub Pages)

@@ -125,6 +125,19 @@
 
     <div class="grid-2">
       <div class="card">
+        <h2>Error Level &amp; Unsupported Claims Breakdown (lower is better)</h2>
+        <div class="desc">Total unsupported / unbased fact flags (<code>claims_flagged</code>), schema retries, empty reports, and tool-cap loops per model.</div>
+        <div class="chart-wrap"><canvas id="errorChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>5-Pillar Quality Radar (% of Max per Dimension)</h2>
+        <div class="desc">Factual Grounding · Report Completeness · Schema Compliance · Tool Convergence · Completion Rate.</div>
+        <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
         <h2>Average Wall Time by Model (minutes, lower is better)</h2>
         <div class="desc">Mean end-to-end live pipeline duration across completed runs in the active filter.</div>
         <div class="chart-wrap"><canvas id="wallChart"></canvas></div>
@@ -165,8 +178,8 @@
               <th>Decode (t/s)</th>
               <th>Tokens Out</th>
               <th>Wall</th>
-              <th>Retries / Flags</th>
-              <th>Outcome</th>
+              <th>Retries / Unsupported</th>
+              <th>Error Level</th>
             </tr>
           </thead>
           <tbody id="tableBody"></tbody>
@@ -285,6 +298,64 @@
       makeBar('tokChart', models, tokData, colors, 'Output Tokens');
       makeBar('ppChart', models, ppData, colors, 'Prompt Tokens / sec');
 
+      // Error Level & Unsupported Claims stacked bar chart
+      if (charts.errorChart) charts.errorChart.destroy();
+      const errClaims = models.map(m => byModel[m].runs.reduce((s, x) => s + (x.claims_flagged || 0), 0));
+      const errRetries = models.map(m => byModel[m].runs.reduce((s, x) => s + (x.format_retries || 0), 0));
+      const errEmpty = models.map(m => byModel[m].runs.reduce((s, x) => s + (Array.isArray(x.empty_reports) ? x.empty_reports.length : (x.empty_reports || 0)), 0));
+      const errCap = models.map(m => byModel[m].runs.reduce((s, x) => s + (x.tool_cap ? 1 : 0), 0));
+      charts.errorChart = new Chart(document.getElementById('errorChart'), {
+        type: 'bar',
+        data: {
+          labels: models,
+          datasets: [
+            { label: 'Unsupported Claims', data: errClaims, backgroundColor: '#f87171', borderRadius: 4 },
+            { label: 'Schema Retries', data: errRetries, backgroundColor: '#fbbf24', borderRadius: 4 },
+            { label: 'Empty Reports', data: errEmpty, backgroundColor: '#a78bfa', borderRadius: 4 },
+            { label: 'Tool-Cap Loops', data: errCap, backgroundColor: '#38bdf8', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
+          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, title: { display: true, text: 'Total Issue Count' } } }
+        }
+      });
+
+      // 5-Pillar Quality Radar (top 5 models in filter for clarity)
+      if (charts.radarChart) charts.radarChart.destroy();
+      const top5 = models.slice(0, 5);
+      const radarPalette = ['#38bdf8', '#818cf8', '#34d399', '#f472b6', '#fbbf24'];
+      charts.radarChart = new Chart(document.getElementById('radarChart'), {
+        type: 'radar',
+        data: {
+          labels: ['Factual Grounding', 'Completeness', 'Schema Compliance', 'Tool Convergence', 'Completion Rate'],
+          datasets: top5.map((m, idx) => {
+            const rs = byModel[m].runs;
+            const totalForModel = filtered.filter(x => x.model === m).length || 1;
+            const pGround = Math.max(0, 100 - avg(rs.map(x => (x.claims_flagged || 0) * 15)));
+            const pComp = Math.max(0, 100 - avg(rs.map(x => (Array.isArray(x.empty_reports) ? x.empty_reports.length : (x.empty_reports || 0)) * 25)));
+            const pSchema = Math.max(0, 100 - avg(rs.map(x => (x.format_retries || 0) * 20)));
+            const pTools = Math.max(0, 100 - avg(rs.map(x => x.tool_cap ? 40 : 0)));
+            const pRate = Math.round(100 * rs.length / totalForModel);
+            const col = radarPalette[idx % radarPalette.length];
+            return {
+              label: m,
+              data: [+pGround.toFixed(1), +pComp.toFixed(1), +pSchema.toFixed(1), +pTools.toFixed(1), pRate],
+              borderColor: col,
+              backgroundColor: col + '22',
+              pointBackgroundColor: col,
+              borderWidth: 2
+            };
+          })
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
+          scales: { r: { min: 40, max: 100, grid: { color: '#1e293b' }, angleLines: { color: '#1e293b' }, pointLabels: { color: '#cbd5e1', font: { size: 11 } } } }
+        }
+      });
+
       const tbody = document.getElementById('tableBody');
       tbody.innerHTML = filtered.map(r => {
         const c = familyColor(r.family);
@@ -292,9 +363,10 @@
         const isFail = r.outcome === 'failed' || !r.wall_s;
         const q = computeQuality(r);
         const qCol = q >= 92 ? '#34d399' : (q >= 82 ? '#fbbf24' : '#f87171');
-        const outPill = isFail
+        const totalIssues = (r.claims_flagged || 0) + (r.format_retries || 0) + (Array.isArray(r.empty_reports) ? r.empty_reports.length : (r.empty_reports || 0)) + (r.tool_cap ? 1 : 0);
+        const errPill = isFail
           ? `<span class="pill fail">FAILED</span>`
-          : `<span class="pill ${r.rating === 'REVIEW' ? 'warn' : 'ok'}">${r.outcome || 'OK'}</span>`;
+          : (totalIssues === 0 ? `<span class="pill ok">CLEAN</span>` : (totalIssues <= 2 ? `<span class="pill warn">MINOR (${totalIssues})</span>` : `<span class="pill fail">HIGH (${totalIssues})</span>`));
         const causes = Array.isArray(r.causes) && r.causes.length ? ` · ${r.causes.join(', ')}` : '';
         const thesisText = ((r.thesis || '—') + causes).slice(0, 85);
         return `<tr>
@@ -308,7 +380,7 @@
           <td>${r.output_tokens ? r.output_tokens.toLocaleString() : '—'}</td>
           <td>${r.wall_s ? (r.wall_s/60).toFixed(1) + 'm' : '—'}</td>
           <td>${r.format_retries ?? 0} / ${r.claims_flagged ?? 0}</td>
-          <td>${outPill}</td>
+          <td>${errPill}</td>
         </tr>`;
       }).join('');
     }

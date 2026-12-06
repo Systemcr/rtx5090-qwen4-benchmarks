@@ -123,6 +123,12 @@
       </div>
     </div>
 
+    <div class="card">
+      <h2>🏆 Quality / Speed Ratio Ranking (Quality % per Minute — Higher is Better)</h2>
+      <div class="desc">Ranks models by <code>Avg Quality % ÷ Avg Wall Time (min)</code> to spotlight the best overall quality-per-minute efficiency in the active filter.</div>
+      <div class="chart-wrap" style="height: 260px;"><canvas id="ratioChart"></canvas></div>
+    </div>
+
     <div class="grid-2">
       <div class="card">
         <h2>Error Level &amp; Unsupported Claims Breakdown (lower is better)</h2>
@@ -289,6 +295,31 @@
           scales: {
             x: { beginAtZero: true, title: { display: true, text: 'Avg Wall Time (min, lower is faster)' } },
             y: { min: 65, max: 100, title: { display: true, text: 'Avg Quality Score (%)' } }
+          }
+        }
+      });
+
+      // Quality / Speed Ratio (Quality % per Minute), sorted descending
+      if (charts.ratioChart) charts.ratioChart.destroy();
+      const ratioEntries = models.map((m, i) => ({
+        model: m,
+        ratio: wallData[i] > 0 ? +(qData[i] / wallData[i]).toFixed(2) : 0,
+        color: colors[i],
+      })).sort((a, b) => b.ratio - a.ratio);
+      charts.ratioChart = new Chart(document.getElementById('ratioChart'), {
+        type: 'bar',
+        data: {
+          labels: ratioEntries.map(e => e.model),
+          datasets: [{ label: 'Quality % / min', data: ratioEntries.map(e => e.ratio), backgroundColor: ratioEntries.map(e => e.color), borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, title: { display: true, text: 'Quality % per Minute (higher = better quality/speed ratio)' } },
+            y: { grid: { display: false } }
           }
         }
       });

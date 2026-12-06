@@ -105,9 +105,22 @@
 
     <div class="kpis">
       <div class="kpi"><div class="kpi-label">Filtered Runs</div><div class="kpi-value" id="kpiRuns">—</div><div class="kpi-sub" id="kpiRunsSub">Loading dataset.json...</div></div>
+      <div class="kpi"><div class="kpi-label">Top Avg Quality</div><div class="kpi-value" style="color:#a78bfa" id="kpiBestQ">—</div><div class="kpi-sub" id="kpiBestQSub">—</div></div>
       <div class="kpi"><div class="kpi-label">Fastest Avg Decode</div><div class="kpi-value" style="color:#34d399" id="kpiFastTg">—</div><div class="kpi-sub" id="kpiFastTgSub">—</div></div>
       <div class="kpi"><div class="kpi-label">Fastest Avg Wall Time</div><div class="kpi-value" style="color:#38bdf8" id="kpiFastWall">—</div><div class="kpi-sub" id="kpiFastWallSub">—</div></div>
-      <div class="kpi"><div class="kpi-label">Avg Output Tokens</div><div class="kpi-value" style="color:#818cf8" id="kpiAvgTok">—</div><div class="kpi-sub" id="kpiAvgTokSub">—</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Average Quality Rating by Model (0–100%, higher is better)</h2>
+        <div class="desc">Composite quality score from factual grounding (claims flagged), report completeness (empty reports), schema compliance (format retries), and tool convergence.</div>
+        <div class="chart-wrap"><canvas id="qualityChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h2>Speed vs. Quality Pareto Frontier (Top-Left = Best)</h2>
+        <div class="desc">X = Avg Wall Time (min, lower is faster) · Y = Avg Quality Score (%).</div>
+        <div class="chart-wrap"><canvas id="paretoChart"></canvas></div>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -146,13 +159,13 @@
               <th>Model</th>
               <th>Effort</th>
               <th>Ticker</th>
-              <th>Context</th>
+              <th>Quality %</th>
+              <th>Rating</th>
+              <th>Thesis / Review Causes</th>
               <th>Decode (t/s)</th>
-              <th>Prefill (t/s)</th>
               <th>Tokens Out</th>
-              <th>Wall Time</th>
-              <th>Retries</th>
-              <th>Claims Flagged</th>
+              <th>Wall</th>
+              <th>Retries / Flags</th>
               <th>Outcome</th>
             </tr>
           </thead>
@@ -176,7 +189,18 @@
 
     function avg(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0; }
 
-    function makeBar(canvasId, labels, data, colors, yTitle) {
+    function computeQuality(r) {
+      if (r.outcome === 'failed' || !r.wall_s) return 0;
+      if (typeof r.published_quality_pct === 'number' && r.published_quality_pct > 0) return r.published_quality_pct;
+      let score = 100.0;
+      score -= 5.0 * (r.claims_flagged || 0);
+      score -= 4.0 * (r.format_retries || 0);
+      score -= 10.0 * (Array.isArray(r.empty_reports) ? r.empty_reports.length : (r.empty_reports || 0));
+      if (r.tool_cap) score -= 7.0;
+      return Math.max(0, Math.min(100, +score.toFixed(1)));
+    }
+
+    function makeBar(canvasId, labels, data, colors, yTitle, minY = 0, maxY = undefined) {
       if (charts[canvasId]) charts[canvasId].destroy();
       charts[canvasId] = new Chart(document.getElementById(canvasId), {
         type: 'bar',
@@ -184,7 +208,7 @@
         options: {
           responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
-          scales: { x: { grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: yTitle } } }
+          scales: { x: { grid: { display: false } }, y: { min: minY, max: maxY, title: { display: true, text: yTitle } } }
         }
       });
     }
@@ -200,14 +224,14 @@
       document.getElementById('kpiRuns').textContent = `${okRuns.length} / ${filtered.length}`;
       document.getElementById('kpiRunsSub').textContent = failRuns ? `${failRuns} failed (context overflow)` : '100% completed cleanly';
 
-      // Group by model
       const byModel = {};
       okRuns.forEach(r => {
         if (!byModel[r.model]) byModel[r.model] = { family: r.family, runs: [] };
         byModel[r.model].runs.push(r);
       });
-      const models = Object.keys(byModel).sort((a, b) => avg(byModel[a].runs.map(x => x.wall_s)) - avg(byModel[b].runs.map(x => x.wall_s)));
+      const models = Object.keys(byModel).sort((a, b) => avg(byModel[b].runs.map(computeQuality)) - avg(byModel[a].runs.map(computeQuality)));
 
+      const qData = models.map(m => +avg(byModel[m].runs.map(computeQuality)).toFixed(1));
       const wallData = models.map(m => +(avg(byModel[m].runs.map(x => x.wall_s)) / 60).toFixed(1));
       const tgData = models.map(m => +avg(byModel[m].runs.map(x => x.tg_tps || 0)).toFixed(1));
       const tokData = models.map(m => Math.round(avg(byModel[m].runs.map(x => x.output_tokens || 0))));
@@ -215,20 +239,46 @@
       const colors = models.map(m => familyColor(byModel[m].family));
 
       if (models.length) {
+        document.getElementById('kpiBestQ').textContent = `${qData[0]}%`;
+        document.getElementById('kpiBestQSub').textContent = models[0];
+
         const bestTgIdx = tgData.indexOf(Math.max(...tgData));
         document.getElementById('kpiFastTg').textContent = `${tgData[bestTgIdx]} t/s`;
         document.getElementById('kpiFastTgSub').textContent = models[bestTgIdx];
 
-        document.getElementById('kpiFastWall').textContent = `${wallData[0]} min`;
-        document.getElementById('kpiFastWallSub').textContent = models[0];
-
-        document.getElementById('kpiAvgTok').textContent = Math.round(avg(okRuns.map(x => x.output_tokens || 0))).toLocaleString();
-        document.getElementById('kpiAvgTokSub').textContent = `Across ${okRuns.length} completed runs`;
+        const bestWallIdx = wallData.indexOf(Math.min(...wallData));
+        document.getElementById('kpiFastWall').textContent = `${wallData[bestWallIdx]} min`;
+        document.getElementById('kpiFastWallSub').textContent = models[bestWallIdx];
       } else {
+        document.getElementById('kpiBestQ').textContent = '—';
         document.getElementById('kpiFastTg').textContent = '—';
         document.getElementById('kpiFastWall').textContent = '—';
-        document.getElementById('kpiAvgTok').textContent = '—';
       }
+
+      makeBar('qualityChart', models, qData, colors, 'Quality Score (%)', 60, 100);
+      if (charts.paretoChart) charts.paretoChart.destroy();
+      charts.paretoChart = new Chart(document.getElementById('paretoChart'), {
+        type: 'scatter',
+        data: {
+          datasets: models.map((m, i) => ({
+            label: m,
+            data: [{ x: wallData[i], y: qData[i] }],
+            backgroundColor: colors[i],
+            borderColor: '#ffffff',
+            borderWidth: 1.5,
+            pointRadius: 8,
+            pointHoverRadius: 11,
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
+          scales: {
+            x: { beginAtZero: true, title: { display: true, text: 'Avg Wall Time (min, lower is faster)' } },
+            y: { min: 65, max: 100, title: { display: true, text: 'Avg Quality Score (%)' } }
+          }
+        }
+      });
 
       makeBar('wallChart', models, wallData, colors, 'Minutes (lower is faster)');
       makeBar('tgChart', models, tgData, colors, 'Tokens / sec');
@@ -240,20 +290,24 @@
         const c = familyColor(r.family);
         const eff = String(r.reasoning || 'high').toLowerCase();
         const isFail = r.outcome === 'failed' || !r.wall_s;
+        const q = computeQuality(r);
+        const qCol = q >= 92 ? '#34d399' : (q >= 82 ? '#fbbf24' : '#f87171');
         const outPill = isFail
           ? `<span class="pill fail">FAILED</span>`
-          : `<span class="pill ${r.rating === 'REVIEW' ? 'warn' : 'ok'}">${r.rating || r.outcome || 'OK'}</span>`;
+          : `<span class="pill ${r.rating === 'REVIEW' ? 'warn' : 'ok'}">${r.outcome || 'OK'}</span>`;
+        const causes = Array.isArray(r.causes) && r.causes.length ? ` · ${r.causes.join(', ')}` : '';
+        const thesisText = ((r.thesis || '—') + causes).slice(0, 85);
         return `<tr>
           <td><span class="dot" style="background:${c}"></span>${r.model}</td>
           <td><span class="eff eff-${eff}">${eff}</span></td>
           <td>${r.ticker}</td>
-          <td>${r.context ? Math.round(r.context/1024) + 'K' : '—'}</td>
+          <td><strong style="color:${qCol}">${isFail ? '0%' : q + '%'}</strong></td>
+          <td>${r.rating || '—'}</td>
+          <td style="white-space:normal;max-width:260px;color:#cbd5e1;font-size:11.8px">${thesisText}</td>
           <td><strong>${r.tg_tps ? r.tg_tps.toFixed(1) : '—'}</strong></td>
-          <td>${r.pp_tps ? Math.round(r.pp_tps).toLocaleString() : '—'}</td>
           <td>${r.output_tokens ? r.output_tokens.toLocaleString() : '—'}</td>
           <td>${r.wall_s ? (r.wall_s/60).toFixed(1) + 'm' : '—'}</td>
-          <td>${r.format_retries ?? 0}</td>
-          <td>${r.claims_flagged ?? 0}</td>
+          <td>${r.format_retries ?? 0} / ${r.claims_flagged ?? 0}</td>
           <td>${outPill}</td>
         </tr>`;
       }).join('');

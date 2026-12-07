@@ -9,10 +9,10 @@
   :root { --bg:#0b0f19; --card:#121826; --border:#1e293b; --text:#f1f5f9; --muted:#94a3b8; --blue:#38bdf8; --green:#34d399; --amber:#fbbf24; --red:#f87171; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif; padding:22px; line-height:1.45; }
-  .wrap { max-width:1280px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+  .wrap { max-width:1320px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
   header h1 { font-size:22px; font-weight:800; }
   header p { color:var(--muted); font-size:13.5px; margin-top:4px; }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
   .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
   .kpi.win { border-color:var(--green); background:linear-gradient(135deg,rgba(52,211,153,0.10),var(--card)); }
   .kpi .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; font-weight:700; }
@@ -21,13 +21,16 @@
   .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:700; }
   .pill.g { background:rgba(52,211,153,0.16); color:var(--green); }
   .pill.b { background:rgba(56,189,248,0.16); color:var(--blue); }
+  .pill.a { background:rgba(251,191,36,0.16); color:var(--amber); }
+  .pill.r { background:rgba(248,113,113,0.16); color:var(--red); }
   .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
-  .card h2 { font-size:15.5px; font-weight:700; margin-bottom:12px; }
+  .card h2 { font-size:15.5px; font-weight:700; margin-bottom:6px; }
+  .card .note { font-size:12.5px; color:var(--muted); margin-bottom:12px; }
   .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:18px; }
-  .chartbox { position:relative; height:300px; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th, td { padding:9px 10px; border-bottom:1px solid var(--border); text-align:left; }
-  th { color:var(--muted); font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:0.03em; }
+  .chartbox { position:relative; height:290px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { padding:8px 9px; border-bottom:1px solid var(--border); text-align:left; }
+  th { color:var(--muted); font-weight:700; font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; }
   td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
   tr:hover td { background:rgba(255,255,255,0.02); }
   .filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
@@ -39,7 +42,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>🚀 Qwen4 MTP Speculative Decoding Depth Benchmark (n=3 vs n=2 vs n=1)</h1>
+    <h1>🚀 Qwen4 MTP Depth Benchmark — Speed &amp; Analysis Quality (n=3 vs n=2 vs n=1)</h1>
     <p>Real end-to-end <b>TradingAgents-Lab</b> pipeline runs on RTX 5090 (32 GB VRAM) · 6 Qwen4 quants × 3 tickers (GOOGL, ANT, NVDA) · 98K context · reasoning=low</p>
   </header>
 
@@ -47,17 +50,17 @@
     <div class="kpi">
       <div class="lbl">Batch D · MTP n-max = 3 (Baseline)</div>
       <div class="val">162.1 t/s</div>
-      <div class="sub">10.9 min/run avg · 26 format retries · 18 runs</div>
+      <div class="sub">10.9 min/run · 18/18 ok · 26 retries · 0 unsupported claims · 0 empty reports</div>
     </div>
     <div class="kpi win">
       <div class="lbl">Batch F · MTP n-max = 2 (Unsloth Default ★)</div>
       <div class="val" style="color:var(--green)">193.8 t/s <span class="pill g">+19.6%</span></div>
-      <div class="sub">8.9 min/run avg (−2.0 min/run) · 19 format retries · 17/18 ok</div>
+      <div class="sub">8.9 min/run (−2.0m) · 17/18 ok · <b>19 retries (lowest)</b> · 5 unsupported claims · 0 empty reports</div>
     </div>
     <div class="kpi">
       <div class="lbl">Batch G · MTP n-max = 1 (Prose-Tuned)</div>
       <div class="val" style="color:var(--blue)">184.5 t/s <span class="pill b">+13.8%</span></div>
-      <div class="sub">9.7 min/run avg (−1.2 min/run) · 21 format retries · 18 runs</div>
+      <div class="sub">9.7 min/run (−1.2m) · 18/18 ok · 21 retries · 4 unsupported claims · 0 empty reports</div>
     </div>
   </div>
 
@@ -72,8 +75,22 @@
     </div>
   </div>
 
+  <div class="charts">
+    <div class="card">
+      <h2>Quality: Total Format Retries by Quant &amp; MTP Depth (lower is better)</h2>
+      <div class="note">Structured-output validation retries across GOOGL, ANT, and NVDA.</div>
+      <div class="chartbox"><canvas id="retryChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Quality: Total Unsupported Financial Claims by Quant (lower is better)</h2>
+      <div class="note">Claims flagged by TradingAgents-Lab's financial evidence auditor (0 = 100% grounded).</div>
+      <div class="chartbox"><canvas id="claimChart"></canvas></div>
+    </div>
+  </div>
+
   <div class="card">
-    <h2>Model-by-Model Comparison</h2>
+    <h2>Model-by-Model Speed &amp; Quality Summary</h2>
+    <div class="note">Every batch ran with 0 empty analyst reports and 0 tool-cap hits across all succeeded runs.</div>
     <div class="tablewrap"><table id="summaryTable"></table></div>
   </div>
 
@@ -100,6 +117,7 @@ const RUNS = [{"batch": "D", "model": "Qwen4 Q4_K_M", "family": "Qwen4", "quant"
 const MODELS = ['Qwen4 Q4_K_S','Qwen4 Q4_K_XL','Qwen4 Q4_K_M','Qwen4 Q5_K_M','Qwen4 Q5_K_XL','Qwen4 Q5_K_S'];
 
 function avg(arr, key) { return arr.length ? arr.reduce((a,b)=>a+(b[key]||0),0)/arr.length : 0; }
+function sum(arr, key) { return arr.reduce((a,b)=>a+(b[key]||0),0); }
 const ok = RUNS.filter(r => !r.failed);
 
 const dTps = MODELS.map(m => +avg(ok.filter(r=>r.batch==='D'&&r.model===m),'tg_tps').toFixed(1));
@@ -110,6 +128,14 @@ const dWall = MODELS.map(m => +avg(ok.filter(r=>r.batch==='D'&&r.model===m),'wal
 const fWall = MODELS.map(m => +avg(ok.filter(r=>r.batch==='F'&&r.model===m),'wall_min').toFixed(1));
 const gWall = MODELS.map(m => +avg(ok.filter(r=>r.batch==='G'&&r.model===m),'wall_min').toFixed(1));
 
+const dRet = MODELS.map(m => sum(ok.filter(r=>r.batch==='D'&&r.model===m),'format_retries'));
+const fRet = MODELS.map(m => sum(ok.filter(r=>r.batch==='F'&&r.model===m),'format_retries'));
+const gRet = MODELS.map(m => sum(ok.filter(r=>r.batch==='G'&&r.model===m),'format_retries'));
+
+const dClm = MODELS.map(m => sum(ok.filter(r=>r.batch==='D'&&r.model===m),'claims_rechecked'));
+const fClm = MODELS.map(m => sum(ok.filter(r=>r.batch==='F'&&r.model===m),'claims_rechecked'));
+const gClm = MODELS.map(m => sum(ok.filter(r=>r.batch==='G'&&r.model===m),'claims_rechecked'));
+
 const chartOpts = (yTitle, minY) => ({
   responsive: true, maintainAspectRatio: false,
   plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 12 } } } },
@@ -119,48 +145,69 @@ const chartOpts = (yTitle, minY) => ({
   }
 });
 
+const labels = MODELS.map(m=>m.replace('Qwen4 ',''));
 new Chart(document.getElementById('tpsChart'), {
   type: 'bar',
-  data: {
-    labels: MODELS.map(m=>m.replace('Qwen4 ','')),
-    datasets: [
-      { label: 'Batch D (n=3)', data: dTps, backgroundColor: '#64748b' },
-      { label: 'Batch F (n=2) ★', data: fTps, backgroundColor: '#34d399' },
-      { label: 'Batch G (n=1)', data: gTps, backgroundColor: '#38bdf8' }
-    ]
-  },
+  data: { labels, datasets: [
+    { label: 'Batch D (n=3)', data: dTps, backgroundColor: '#64748b' },
+    { label: 'Batch F (n=2) ★', data: fTps, backgroundColor: '#34d399' },
+    { label: 'Batch G (n=1)', data: gTps, backgroundColor: '#38bdf8' }
+  ]},
   options: chartOpts('Decode tok/s', 140)
 });
 
 new Chart(document.getElementById('wallChart'), {
   type: 'bar',
-  data: {
-    labels: MODELS.map(m=>m.replace('Qwen4 ','')),
-    datasets: [
-      { label: 'Batch D (n=3)', data: dWall, backgroundColor: '#64748b' },
-      { label: 'Batch F (n=2) ★', data: fWall, backgroundColor: '#34d399' },
-      { label: 'Batch G (n=1)', data: gWall, backgroundColor: '#38bdf8' }
-    ]
-  },
+  data: { labels, datasets: [
+    { label: 'Batch D (n=3)', data: dWall, backgroundColor: '#64748b' },
+    { label: 'Batch F (n=2) ★', data: fWall, backgroundColor: '#34d399' },
+    { label: 'Batch G (n=1)', data: gWall, backgroundColor: '#38bdf8' }
+  ]},
   options: chartOpts('Minutes / Run (lower is better)', 0)
 });
 
+new Chart(document.getElementById('retryChart'), {
+  type: 'bar',
+  data: { labels, datasets: [
+    { label: 'Batch D (n=3)', data: dRet, backgroundColor: '#64748b' },
+    { label: 'Batch F (n=2)', data: fRet, backgroundColor: '#34d399' },
+    { label: 'Batch G (n=1)', data: gRet, backgroundColor: '#38bdf8' }
+  ]},
+  options: chartOpts('Total Format Retries', 0)
+});
+
+new Chart(document.getElementById('claimChart'), {
+  type: 'bar',
+  data: { labels, datasets: [
+    { label: 'Batch D (n=3)', data: dClm, backgroundColor: '#64748b' },
+    { label: 'Batch F (n=2)', data: fClm, backgroundColor: '#fbbf24' },
+    { label: 'Batch G (n=1)', data: gClm, backgroundColor: '#38bdf8' }
+  ]},
+  options: chartOpts('Unsupported Claims (0 = best)', 0)
+});
+
 const st = document.getElementById('summaryTable');
-st.innerHTML = '<thead><tr><th>Model</th><th class="n">D (n=3) t/s</th><th class="n">F (n=2) t/s</th><th class="n">G (n=1) t/s</th><th class="n">Gain (3→2)</th><th class="n">D Wall</th><th class="n">F Wall</th></tr></thead><tbody>' +
+st.innerHTML = '<thead><tr><th>Model</th><th class="n">D (n=3)</th><th class="n">F (n=2)</th><th class="n">G (n=1)</th><th class="n">Gain (3→2)</th><th class="n">Wall (D→F)</th><th class="n">Retries (D/F/G)</th><th class="n">Claims (D/F/G)</th><th class="n">Complete (D/F/G)</th></tr></thead><tbody>' +
   MODELS.map((m,i) => {
     const gain = ((fTps[i]/dTps[i]-1)*100).toFixed(1);
-    return `<tr><td><b>${m}</b></td><td class="n">${dTps[i]}</td><td class="n" style="color:var(--green);font-weight:700">${fTps[i]}</td><td class="n" style="color:var(--blue)">${gTps[i]}</td><td class="n"><span class="pill g">+${gain}%</span></td><td class="n">${dWall[i]}m</td><td class="n">${fWall[i]}m</td></tr>`;
+    const cD = ok.filter(r=>r.batch==='D'&&r.model===m).length;
+    const cF = ok.filter(r=>r.batch==='F'&&r.model===m).length;
+    const cG = ok.filter(r=>r.batch==='G'&&r.model===m).length;
+    const clmPill = (fClm[i] === 0 && gClm[i] === 0) ? '<span class="pill g">0 / 0 / 0</span>' : `${dClm[i]} / ${fClm[i]} / ${gClm[i]}`;
+    return `<tr><td><b>${m}</b></td><td class="n">${dTps[i]} t/s</td><td class="n" style="color:var(--green);font-weight:700">${fTps[i]} t/s</td><td class="n" style="color:var(--blue)">${gTps[i]} t/s</td><td class="n"><span class="pill g">+${gain}%</span></td><td class="n">${dWall[i]}m → ${fWall[i]}m</td><td class="n">${dRet[i]} / ${fRet[i]} / ${gRet[i]}</td><td class="n">${clmPill}</td><td class="n">${cD}/3 · ${cF}/3 · ${cG}/3</td></tr>`;
   }).join('') + '</tbody>';
 
 let selB = 'ALL', selT = 'ALL';
 function renderRuns() {
   const rows = RUNS.filter(r => (selB==='ALL'||r.batch===selB) && (selT==='ALL'||r.ticker===selT));
   const rt = document.getElementById('runsTable');
-  rt.innerHTML = '<thead><tr><th>Batch</th><th>Model</th><th>Ticker</th><th class="n">Decode t/s</th><th class="n">Wall (m)</th><th class="n">Output Tok</th><th>Rating</th><th>Thesis</th><th class="n">Retries</th><th class="n">Claims</th></tr></thead><tbody>' +
+  rt.innerHTML = '<thead><tr><th>Batch</th><th>Model</th><th>Ticker</th><th class="n">Decode t/s</th><th class="n">Wall (m)</th><th class="n">Output Tok</th><th>Rating</th><th>Thesis</th><th class="n">Retries</th><th class="n">Claims</th><th>Blocking Causes</th></tr></thead><tbody>' +
     rows.map(r => {
       const bLbl = r.batch==='D'?'D (n=3)':r.batch==='F'?'F (n=2)':'G (n=1)';
       const stStyle = r.failed ? 'color:var(--red)' : '';
-      return `<tr style="${stStyle}"><td>${bLbl}</td><td>${r.model}</td><td><b>${r.ticker}</b></td><td class="n">${r.tg_tps?.toFixed(1)??'-'}</td><td class="n">${r.wall_min?.toFixed(1)??'-'}</td><td class="n">${(r.output_tokens||0).toLocaleString()}</td><td>${r.failed?'FAILED':(r.rating||'-')}</td><td>${r.thesis||'-'}</td><td class="n">${r.format_retries??'-'}</td><td class="n">${r.claims_rechecked??'-'}</td></tr>`;
+      const causes = r.failed ? (r.failure||'error') : ((r.causes&&r.causes.length)?r.causes.join(', '):'Clean ✓');
+      const clmHtml = (r.claims_rechecked||0) > 0 ? `<span class="pill a">${r.claims_rechecked}</span>` : (r.failed ? '-' : '<span class="pill g">0</span>');
+      return `<tr style="${stStyle}"><td>${bLbl}</td><td>${r.model}</td><td><b>${r.ticker}</b></td><td class="n">${r.tg_tps?.toFixed(1)??'-'}</td><td class="n">${r.wall_min?.toFixed(1)??'-'}</td><td class="n">${(r.output_tokens||0).toLocaleString()}</td><td>${r.failed?'FAILED':(r.rating||'-')}</td><td>${r.thesis||'-'}</td><td class="n">${r.format_retries??'-'}</td><td class="n">${clmHtml}</td><td>${causes}</td></tr>`;
     }).join('') + '</tbody>';
 }
 document.querySelectorAll('#batchFilters .fbtn').forEach(b=>b.onclick=()=>{document.querySelectorAll('#batchFilters .fbtn').forEach(x=>x.classList.remove('active'));b.classList.add('active');selB=b.dataset.b;renderRuns();});

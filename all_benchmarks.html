@@ -196,7 +196,7 @@ const FAM_VAR = {"Qwen4": "--fam-qwen4", "Qwen3.8": "--fam-qwen38", "Qwen3.6": "
 const LEVELS = ["off", "low", "high", "xhigh", "on (no levels)"];
 const LVL_VAR = {"off": "--lvl-off", "low": "--lvl-low", "high": "--lvl-high", "xhigh": "--lvl-xhigh"};
 const QUANTS = ["Q4_K_S", "Q4_K_M", "Q4_K_XL", "Q5_K_S", "Q5_K_M", "Q5_K_XL", "Q6_K", "Q6_K_M", "Q6_K_XL", "STRATA_IQ3_S"];
-const MEANINGFUL_BATCHES = new Set(["A", "D", "H", "L"]);
+const REP_MODELS = new Set(["Qwen4 Q4_K_XL", "Qwen4 Strata IQ3_S", "Qwen4 Q6_K_XL", "Qwen3.8 Q6_K_M", "Qwen3.6 Q5_K_S"]);
 const TICKERS = [...new Set(RUNS.map(r => r.ticker))];
 const METRICS = [
   {k: "wall_min", label: "Wall time", unit: "min", fmt: v => v.toFixed(1), axis: v => v.toFixed(0)},
@@ -211,7 +211,7 @@ const css = name => getComputedStyle(document.querySelector(".viz-root")).getPro
 const famColor = f => css(FAM_VAR[f]);
 const lvlColor = l => LVL_VAR[l] ? css(LVL_VAR[l]) : css("--text-secondary");
 const visibleTable = () => RUNS.filter(r => state.batch.has(r.batch) && state.family.has(r.family) && state.ticker.has(r.ticker));
-const visible = () => visibleTable().filter(r => !state.cleanCharts || (MEANINGFUL_BATCHES.has(r.batch) && !r.failed));
+const visible = () => visibleTable().filter(r => !state.cleanCharts || REP_MODELS.has(r.model));
 const modelOrder = m => FAMILIES.indexOf(m.split(" ")[0]) * 100 + QUANTS.indexOf(m.split(" ")[1]);
 const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
 const NS = "http://www.w3.org/2000/svg";
@@ -517,7 +517,7 @@ function render() {
 }
 
 const cmg = document.getElementById("f-chartmode");
-const cmBtn = el("button", {class: "chip", type: "button", "aria-pressed": "true"}, "Meaningful only (A, D, H, L; no crashes)");
+const cmBtn = el("button", {class: "chip", type: "button", "aria-pressed": "true"}, "Representative models only (no redundant Q4/Q5 clones)");
 cmBtn.addEventListener("click", () => { state.cleanCharts = !state.cleanCharts; cmBtn.setAttribute("aria-pressed", String(state.cleanCharts)); render(); });
 cmg.append(cmBtn);
 

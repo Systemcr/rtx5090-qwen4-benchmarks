@@ -196,7 +196,7 @@ const FAM_VAR = {"Qwen4": "--fam-qwen4", "Qwen3.8": "--fam-qwen38", "Qwen3.6": "
 const LEVELS = ["off", "low", "high", "xhigh", "on (no levels)"];
 const LVL_VAR = {"off": "--lvl-off", "low": "--lvl-low", "high": "--lvl-high", "xhigh": "--lvl-xhigh"};
 const QUANTS = ["Q4_K_S", "Q4_K_M", "Q4_K_XL", "Q5_K_S", "Q5_K_M", "Q5_K_XL", "Q6_K", "Q6_K_M", "Q6_K_XL", "STRATA_IQ3_S"];
-const REP_MODELS = new Set(["Qwen4 Q4_K_XL", "Qwen4 Strata IQ3_S", "Qwen4 Q6_K_XL", "Qwen3.8 Q6_K_M", "Qwen3.6 Q5_K_S"]);
+const REP_MODELS = new Set(["Qwen4 Q4_K_XL", "Qwen4 Strata IQ3_S", "Qwen3.8 Q6_K_M", "Qwen3.6 Q5_K_S"]);
 const TICKERS = [...new Set(RUNS.map(r => r.ticker))];
 const METRICS = [
   {k: "wall_min", label: "Wall time", unit: "min", fmt: v => v.toFixed(1), axis: v => v.toFixed(0)},

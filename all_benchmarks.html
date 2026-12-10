@@ -98,6 +98,7 @@ ul.tight { margin: 6px 0; padding-left: 18px; } ul.tight li { margin: 3px 0; }
   <div class="tiles" id="tiles"></div>
 
   <div class="filters" role="group" aria-label="Filters">
+    <div class="fgroup" id="f-chartmode"><span>Charts</span></div>
     <div class="fgroup" id="f-batch"><span>Setting</span></div>
     <div class="fgroup" id="f-family"><span>Model</span></div>
     <div class="fgroup" id="f-ticker"><span>Ticker</span></div>
@@ -159,8 +160,13 @@ ul.tight { margin: 6px 0; padding-left: 18px; } ul.tight li { margin: 3px 0; }
   </section>
 
   <section class="card">
-    <h2>All runs</h2>
-    <p class="sub">Click a column to sort.</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <h2>All runs (complete 130-run archive)</h2>
+        <p class="sub">Includes every run across all batches (even aborted, off-reasoning, and superseded runs hidden from the cleaned charts) for future analysis. Click any column header to sort.</p>
+      </div>
+      <button class="chip" id="exportCsv" type="button" aria-pressed="false">Export CSV</button>
+    </div>
     <div class="tablewrap"><table id="runs"></table></div>
   </section>
 
@@ -189,7 +195,8 @@ const FAMILIES = ["Qwen4", "Qwen3.8", "Qwen3.6"];
 const FAM_VAR = {"Qwen4": "--fam-qwen4", "Qwen3.8": "--fam-qwen38", "Qwen3.6": "--fam-qwen36"};
 const LEVELS = ["off", "low", "high", "xhigh", "on (no levels)"];
 const LVL_VAR = {"off": "--lvl-off", "low": "--lvl-low", "high": "--lvl-high", "xhigh": "--lvl-xhigh"};
-const QUANTS = ["Q4_K_S", "Q4_K_M", "Q4_K_XL", "Q5_K_S", "Q5_K_M", "Q5_K_XL", "Q6_K", "Q6_K_M", "Q6_K_XL"];
+const QUANTS = ["Q4_K_S", "Q4_K_M", "Q4_K_XL", "Q5_K_S", "Q5_K_M", "Q5_K_XL", "Q6_K", "Q6_K_M", "Q6_K_XL", "STRATA_IQ3_S"];
+const MEANINGFUL_BATCHES = new Set(["A", "D", "H", "L"]);
 const TICKERS = [...new Set(RUNS.map(r => r.ticker))];
 const METRICS = [
   {k: "wall_min", label: "Wall time", unit: "min", fmt: v => v.toFixed(1), axis: v => v.toFixed(0)},
@@ -199,11 +206,12 @@ const METRICS = [
   {k: "peak_vram_gib", label: "Peak VRAM", unit: "GiB", fmt: v => v.toFixed(1)},
   {k: "tool_calls", label: "Tool calls", unit: "", fmt: v => v.toFixed(0)},
 ];
-const state = {batch: new Set(Object.keys(BATCH)), family: new Set(FAMILIES), ticker: new Set(TICKERS), metric: "wall_min"};
+const state = {batch: new Set(Object.keys(BATCH)), family: new Set(FAMILIES), ticker: new Set(TICKERS), metric: "wall_min", cleanCharts: true};
 const css = name => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
 const famColor = f => css(FAM_VAR[f]);
 const lvlColor = l => LVL_VAR[l] ? css(LVL_VAR[l]) : css("--text-secondary");
-const visible = () => RUNS.filter(r => state.batch.has(r.batch) && state.family.has(r.family) && state.ticker.has(r.ticker));
+const visibleTable = () => RUNS.filter(r => state.batch.has(r.batch) && state.family.has(r.family) && state.ticker.has(r.ticker));
+const visible = () => visibleTable().filter(r => !state.cleanCharts || (MEANINGFUL_BATCHES.has(r.batch) && !r.failed));
 const modelOrder = m => FAMILIES.indexOf(m.split(" ")[0]) * 100 + QUANTS.indexOf(m.split(" ")[1]);
 const el = (tag, attrs = {}, text) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
 const NS = "http://www.w3.org/2000/svg";
@@ -467,21 +475,23 @@ function bench() {
 
 // ---------- all runs ----------
 const COLS = [
-  ["batch", "Batch", r => BATCH[r.batch].label], ["model", "Model"], ["ticker", "Ticker"], ["reasoning", "Reasoning"], ["context", "Context", r => (r.context / 1024) + "K"],
-  ["wall_min", "Wall (min)", r => r.wall_min.toFixed(1)], ["output_tokens", "Output tokens", r => r.output_tokens.toLocaleString()],
+  ["batch", "Batch", r => r.batch + ": " + BATCH[r.batch].label], ["model", "Model"], ["ticker", "Ticker"], ["reasoning", "Reasoning"], ["context", "Context", r => (r.context / 1024) + "K"],
+  ["wall_min", "Wall (min)", r => r.wall_min.toFixed(1)], ["prompt_tokens", "Input tokens", r => r.prompt_tokens == null ? "–" : r.prompt_tokens.toLocaleString()], ["output_tokens", "Output tokens", r => r.output_tokens.toLocaleString()],
   ["tg_tps", "Decode t/s", r => r.tg_tps.toFixed(1)], ["pp_tps", "Prefill t/s", r => r.pp_tps.toFixed(0)],
   ["peak_vram_gib", "Peak VRAM GiB", r => r.peak_vram_gib == null ? "–" : r.peak_vram_gib.toFixed(1)],
   ["llm_calls", "LLM calls"], ["tool_calls", "Tool calls"], ["format_retries", "Format retries"],
   ["tool_cap", "Tool limit", r => r.tool_cap ? "hit" : ""], ["empty_reports", "Empty reports"],
-  ["thesis", "Model call", r => r.thesis || "–"], ["outcome", "Outcome"],
+  ["rating", "Rating", r => r.failed ? "FAILED" : (r.rating || "–")], ["thesis", "Model call", r => r.thesis || "–"], ["outcome", "Outcome"],
+  ["causes", "Blocking causes", r => r.failed ? (r.failure || "error") : ((r.causes && r.causes.length) ? r.causes.join(", ") : "Clean")],
   ["claims_flagged", "Figure flags → fixed", r => r.claims_flagged == null ? "not kept" : r.claims_flagged + " → " + r.claims_rechecked],
+  ["checker_fixed_at_run", "Checker fixed", r => r.checker_fixed_at_run ? "yes" : "no"],
 ];
 let sortKey = "batch", sortDir = 1;
 function runsTable(rows) {
   const t = document.getElementById("runs"); t.replaceChildren();
   const head = el("tr");
   for (const [k, h] of COLS) { const th = el("th", {class: typeof rows[0]?.[k] === "number" ? "n" : "", "aria-sort": k === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none"}, h + (k === sortKey ? (sortDir > 0 ? " ▲" : " ▼") : ""));
-    th.addEventListener("click", () => { sortDir = sortKey === k ? -sortDir : 1; sortKey = k; runsTable(visible()); }); head.append(th); }
+    th.addEventListener("click", () => { sortDir = sortKey === k ? -sortDir : 1; sortKey = k; runsTable(visibleTable()); }); head.append(th); }
   t.append(head);
   const val = r => r[sortKey] == null ? -Infinity : r[sortKey];
   const sorted = [...rows].sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : modelOrder(a.model) - modelOrder(b.model)) * sortDir);
@@ -501,9 +511,27 @@ function legends() {
 }
 
 function render() {
-  const rows = visible();
-  tiles(rows); dotPlot(rows); dumbbell(rows); outcomes(rows); horse(); bench(); runsTable(rows); legends();
+  const chartRows = visible();
+  const tableRows = visibleTable();
+  tiles(chartRows); dotPlot(chartRows); dumbbell(chartRows); outcomes(chartRows); horse(); bench(); runsTable(tableRows); legends();
 }
+
+const cmg = document.getElementById("f-chartmode");
+const cmBtn = el("button", {class: "chip", type: "button", "aria-pressed": "true"}, "Meaningful only (A, D, H, L; no crashes)");
+cmBtn.addEventListener("click", () => { state.cleanCharts = !state.cleanCharts; cmBtn.setAttribute("aria-pressed", String(state.cleanCharts)); render(); });
+cmg.append(cmBtn);
+
+document.getElementById("exportCsv").addEventListener("click", () => {
+  const rows = visibleTable();
+  const hdr = COLS.map(c => c[1]);
+  const esc = s => '"' + String(s ?? "").replace(/"/g, '""') + '"';
+  const lines = [hdr.map(esc).join(",")];
+  for (const r of rows) lines.push(COLS.map(([k, , f]) => esc(f ? f(r) : (r[k] ?? ""))).join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type: "text/csv"}));
+  a.download = "qwen4_tradingagents_all_runs.csv";
+  a.click();
+});
 
 chipGroup("f-batch", Object.keys(BATCH), state.batch);
 chipGroup("f-family", FAMILIES, state.family, famColor);

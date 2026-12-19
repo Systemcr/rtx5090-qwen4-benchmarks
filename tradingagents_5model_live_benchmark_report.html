@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradingAgents-Lab Live Benchmark (130 Runs · 5090 &amp; 3090 Strata)</title>
+  <title>TradingAgents-Lab Live Benchmark — RTX 5090 &amp; RTX 3090</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -74,21 +74,26 @@
     <div class="header">
       <div>
         <div class="eyebrow">100% Live End-to-End Pipeline · I:\TradingAgents-Lab</div>
-        <h1>TradingAgents-Lab Benchmark — 130 Live Runs</h1>
-        <div class="subtitle">NA.TO, NVDA, ANT &amp; GOOGL · Reasoning Off / Low / High / XHigh · 98K–128K Context · RTX 5090 (Dec 7 MTP) &amp; RTX 3090 Strata</div>
+        <h1 id="pageTitle">TradingAgents-Lab Benchmark — Loading…</h1>
+        <div class="subtitle">NA.TO, NVDA, ANT &amp; GOOGL · Reasoning Off / Low / High / XHigh · 96K–128K Context · RTX 5090 (llama.cpp) &amp; RTX 3090 (Strata &amp; Muse 1.5)</div>
       </div>
       <div class="badges">
-        <span class="badge">RTX 5090 32 GB</span>
-        <span class="badge">Ryzen 7 7700 · 64 GB RAM</span>
-        <span class="badge">llama.cpp b12973 (CUDA 13.5)</span>
+        <span class="badge" style="color:#7dd3fc;border-color:rgba(56,189,248,0.35)">RTX 5090 32 GB · Ryzen 7 7700 · llama.cpp b12973</span>
+        <span class="badge" style="color:#fcd34d;border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.1)">RTX 3090 24 GB · Strata 0.1.77 &amp; llama-server b13494</span>
       </div>
     </div>
 
     <div class="controls">
       <div class="filter-group" id="chartFilters">
         <span class="filter-label">Charts:</span>
-        <button class="fbtn active" data-val="clean">Meaningful Only (No Redundant Q4/Q5)</button>
-        <button class="fbtn" data-val="all">All Models &amp; Batches</button>
+        <button class="fbtn active" data-val="clean">Meaningful Only</button>
+        <button class="fbtn" data-val="all">All Valid</button>
+      </div>
+      <div class="filter-group" id="hwFilters">
+        <span class="filter-label">GPU:</span>
+        <button class="fbtn active" data-val="all">All</button>
+        <button class="fbtn" data-val="RTX 5090">5090</button>
+        <button class="fbtn" data-val="RTX 3090">3090</button>
       </div>
       <div class="filter-group" id="effortFilters">
         <span class="filter-label">Effort:</span>
@@ -176,8 +181,8 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px">
         <div>
-          <h2>Complete Run Matrix (All 130 Runs — Full Telemetry for Future Analysis)</h2>
-          <div class="desc" style="margin-bottom:0">Includes every run from <code>dataset.json</code> (even redundant quants, off-reasoning runs, and 98K NVDA crashes hidden from the cleaned charts).</div>
+          <h2 id="matrixTitle">Complete Run Matrix — All Runs</h2>
+          <div class="desc" style="margin-bottom:0">Includes <strong>every</strong> run from <code>dataset.json</code> (including Qwen3.8 Q6_K_M, Qwen4 Q6_K_XL, all 5 Muse configs M–Q, and failed runs hidden from charts).</div>
         </div>
         <button class="fbtn" id="exportMatrixCsv" type="button">Export CSV ⬇</button>
       </div>
@@ -186,6 +191,7 @@
           <thead>
             <tr>
               <th>Batch</th>
+              <th>GPU</th>
               <th>Model</th>
               <th>Effort</th>
               <th>Ticker</th>
@@ -209,7 +215,7 @@
       </div>
     </div>
 
-    <div class="footer">Built with <strong>Chart.js v4.4.7</strong> · Data source: <code>dataset.json</code> (130 live TradingAgents-Lab runs) · NVIDIA RTX 5090 + 3090 Strata</div>
+    <div class="footer" id="footerText">Built with <strong>Chart.js v4.4.7</strong> · Data source: <code>dataset.json</code> · RTX 5090 32 GB &amp; RTX 3090 24 GB</div>
   </div>
 
   <script>
@@ -217,12 +223,15 @@
     Chart.defaults.borderColor = '#1e293b';
 
     const familyColor = (fam, model='') => String(model).includes('Muse') ? '#2dd4bf' : (String(model).includes('Strata') ? '#f59e0b' : (fam === 'Qwen4' ? '#38bdf8' : (fam === 'Qwen3.8' ? '#f472b6' : '#34d399')));
-    const CLEAN_MODELS = new Set(['Qwen4 Q4_K_XL', 'Qwen4 Strata IQ3_S', 'Qwen3.8 Q6_K_M', 'Qwen3.6 Q5_K_S', 'Muse-Glimmer-1.5-30B']);
-    const CLEAN_BATCHES = new Set(['A', 'D', 'H', 'L', 'M']);
+    const CLEAN_MODELS = new Set(['Qwen4 Q4_K_XL', 'Qwen4 Strata IQ3_S', 'Qwen3.6 Q5_K_S', 'Muse-Glimmer-1.5-30B']);
+    const CLEAN_BATCHES = new Set(['A', 'H', 'L', 'Q']);
+    const EXCLUDED_CHART_MODELS = new Set(['Qwen3.8 Q6_K_M', 'Qwen4 Q6_K_XL']);
+    const shortHw = r => (r.hw === 'RTX 3090' || String(r.model).includes('Strata') || String(r.model).includes('Muse')) ? '3090' : '5090';
     let allRuns = [];
     let batchLabels = {};
     let activeEffort = 'all';
     let activeTicker = 'all';
+    let activeHw = 'all';
     let chartMode = 'clean';
     let charts = {};
 
@@ -255,21 +264,25 @@
     function render() {
       const filtered = allRuns.filter(r =>
         (activeEffort === 'all' || String(r.reasoning).toLowerCase() === activeEffort) &&
-        (activeTicker === 'all' || r.ticker === activeTicker)
+        (activeTicker === 'all' || r.ticker === activeTicker) &&
+        (activeHw === 'all' || (r.hw || ('RTX ' + shortHw(r))) === activeHw)
       );
-      const chartPool = chartMode === 'clean'
-        ? filtered.filter(r => CLEAN_MODELS.has(r.model) && CLEAN_BATCHES.has(r.batch))
-        : filtered;
+      const chartPool = filtered.filter(r =>
+        !EXCLUDED_CHART_MODELS.has(r.model) &&
+        (chartMode !== 'clean' || (CLEAN_MODELS.has(r.model) && CLEAN_BATCHES.has(r.batch)))
+      );
       const okRuns = chartPool.filter(r => r.outcome !== 'failed' && !r.failed && r.wall_s > 0);
       const failRuns = chartPool.length - okRuns.length;
 
       document.getElementById('kpiRuns').textContent = `${okRuns.length} / ${chartPool.length}`;
-      document.getElementById('kpiRunsSub').textContent = `${filtered.length} total in table below` + (failRuns ? ` (${failRuns} failed in chart)` : '');
+      document.getElementById('kpiRunsSub').textContent = `in charts · ${filtered.length} in table (Q3.8 Q6_K_M & Q4 Q6_K_XL table-only)`;
 
       const byModel = {};
       okRuns.forEach(r => {
-        if (!byModel[r.model]) byModel[r.model] = { family: r.family, runs: [] };
-        byModel[r.model].runs.push(r);
+        const hw = shortHw(r);
+        const key = `${r.model} [${hw}]`;
+        if (!byModel[key]) byModel[key] = { family: r.family, model: r.model, hw, runs: [] };
+        byModel[key].runs.push(r);
       });
       const models = Object.keys(byModel).sort((a, b) => avg(byModel[b].runs.map(computeQuality)) - avg(byModel[a].runs.map(computeQuality)));
 
@@ -278,7 +291,7 @@
       const tgData = models.map(m => +avg(byModel[m].runs.map(x => x.tg_tps || 0)).toFixed(1));
       const tokData = models.map(m => Math.round(avg(byModel[m].runs.map(x => x.output_tokens || 0))));
       const ppData = models.map(m => Math.round(avg(byModel[m].runs.map(x => x.pp_tps || 0))));
-      const colors = models.map(m => familyColor(byModel[m].family, m));
+      const colors = models.map(m => familyColor(byModel[m].family, byModel[m].model));
 
       if (models.length) {
         document.getElementById('kpiBestQ').textContent = `${qData[0]}%`;
@@ -430,8 +443,11 @@
         const callsStr = (r.llm_calls != null || r.tool_calls != null) ? `${r.llm_calls ?? '–'} / ${r.tool_calls ?? '–'}` : '—';
         const vramStr = r.peak_vram_gib != null ? `${r.peak_vram_gib.toFixed(1)}G` : '—';
         const bLbl = batchLabels[r.batch]?.label || r.batch;
+        const hw = shortHw(r);
+        const hwStyle = hw === '3090' ? 'background:rgba(245,158,11,0.16);color:#fcd34d;border:1px solid rgba(245,158,11,0.35)' : 'background:rgba(56,189,248,0.14);color:#7dd3fc;border:1px solid rgba(56,189,248,0.3)';
         return `<tr>
           <td title="${bLbl}">${r.batch}</td>
+          <td><span class="pill" style="${hwStyle}">${hw}</span></td>
           <td><span class="dot" style="background:${c}"></span>${r.model}</td>
           <td><span class="eff eff-${eff}">${eff}</span></td>
           <td>${r.ticker}</td>
@@ -451,6 +467,15 @@
         </tr>`;
       }).join('');
     }
+
+    document.querySelectorAll('#hwFilters .fbtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#hwFilters .fbtn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeHw = btn.dataset.val;
+        render();
+      });
+    });
 
     document.querySelectorAll('#chartFilters .fbtn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -481,17 +506,23 @@
     fetch('dataset.json').then(r => r.json()).then(d => {
       allRuns = d.runs || [];
       batchLabels = d.batches || {};
+      const nModels = new Set(allRuns.map(r => r.model)).size;
+      const nRuns = allRuns.length;
+      document.title = `TradingAgents-Lab Live Benchmark (${nRuns} Runs · ${nModels} Models · 5090 & 3090)`;
+      document.getElementById('pageTitle').textContent = `TradingAgents-Lab Benchmark — ${nRuns} Live Runs (${nModels} Models)`;
+      document.getElementById('matrixTitle').textContent = `Complete Run Matrix (All ${nRuns} Runs — Full Telemetry for Future Analysis)`;
+      document.getElementById('footerText').innerHTML = `Built with <strong>Chart.js v4.4.7</strong> · Data source: <code>dataset.json</code> (${nRuns} live TradingAgents-Lab runs, ${nModels} models) · RTX 5090 32 GB &amp; RTX 3090 24 GB`;
       render();
     });
 
     document.getElementById('exportMatrixCsv').addEventListener('click', () => {
-      const cols = ['batch','model','reasoning','ticker','context','wall_min','prompt_tokens','output_tokens','tg_tps','pp_tps','peak_vram_gib','llm_calls','tool_calls','format_retries','tool_cap','empty_reports','rating','thesis','outcome','causes','claims_flagged','claims_rechecked','checker_fixed_at_run','failed','failure'];
+      const cols = ['batch','hw','runtime','model','reasoning','ticker','context','wall_min','prompt_tokens','output_tokens','tg_tps','pp_tps','peak_vram_gib','llm_calls','tool_calls','format_retries','tool_cap','empty_reports','rating','thesis','outcome','causes','claims_flagged','claims_rechecked','checker_fixed_at_run','failed','failure'];
       const esc = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
       const lines = [cols.map(esc).join(',')];
       for (const r of allRuns) lines.push(cols.map(c => esc(Array.isArray(r[c]) ? r[c].join('; ') : r[c])).join(','));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([lines.join('\n')], {type: 'text/csv'}));
-      a.download = 'tradingagents_all_130_runs.csv';
+      a.download = `tradingagents_all_${allRuns.length}_runs.csv`;
       a.click();
     });
   </script>

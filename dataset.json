@@ -13,7 +13,9 @@
     "NVDA",
     "ANT"
    ],
-   "source": "Antigravity run_live_lab_bench.py"
+   "source": "Antigravity run_live_lab_bench.py",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   "B": {
    "label": "Qwen4 quant run (A's setup)",
@@ -27,7 +29,9 @@
     "NA.TO",
     "NVDA"
    ],
-   "source": "qwen4_bench_2026-12-04/run_bench.py, stopped by the user after 5 runs"
+   "source": "qwen4_bench_2026-12-04/run_bench.py, stopped by the user after 5 runs",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   "C": {
    "label": "Launcher replica, reasoning off",
@@ -40,7 +44,9 @@
    "tickers": [
     "NA.TO"
    ],
-   "source": "launcher_replica/run_replica.py, stopped by the user after 2 runs"
+   "source": "launcher_replica/run_replica.py, stopped by the user after 2 runs",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   "D": {
    "label": "Overnight, reasoning low",
@@ -55,7 +61,9 @@
     "ANT",
     "NVDA"
    ],
-   "source": "launcher_replica/run_lowreason.py"
+   "source": "launcher_replica/run_lowreason.py",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   "E": {
    "label": "Overnight setup, reasoning off",
@@ -70,7 +78,9 @@
     "ANT",
     "NVDA"
    ],
-   "source": "launcher_replica/run_offreason.py; claim checker already fixed when it ran"
+   "source": "launcher_replica/run_offreason.py; claim checker already fixed when it ran",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   "F": {
    "label": "MTP n-max=2, reasoning low",
@@ -85,7 +95,9 @@
     "ANT",
     "NVDA"
    ],
-   "source": "launcher_replica/run_mtp_overnight.py (depth 2)"
+   "source": "launcher_replica/run_mtp_overnight.py (depth 2)",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   "G": {
    "label": "MTP n-max=1, reasoning low",
@@ -100,7 +112,9 @@
     "ANT",
     "NVDA"
    ],
-   "source": "launcher_replica/run_mtp_overnight.py (depth 1)"
+   "source": "launcher_replica/run_mtp_overnight.py (depth 1)",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   "H": {
    "label": "Dec 7 Official MTP, n-max=2, reasoning low",
@@ -115,7 +129,9 @@
     "ANT",
     "NVDA"
    ],
-   "source": "launcher_replica/run_mtp2_dec7.py (Dec 7 MTP graft, depth 2)"
+   "source": "launcher_replica/run_mtp2_dec7.py (Dec 7 MTP graft, depth 2)",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   "K": {
    "label": "Qwen4 Strata IQ3_S (DFlash2+MTP, elastic KV, low)",
@@ -130,7 +146,9 @@
     "ANT",
     "NVDA"
    ],
-   "source": "launcher_replica/run_strata_k_googl.py"
+   "source": "launcher_replica/run_strata_k_googl.py",
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77"
   },
   "L": {
    "label": "Qwen4 Strata IQ3_S (MTP-only, fixed 128K KV, low)",
@@ -145,13 +163,17 @@
     "ANT",
     "NVDA"
    ],
-   "source": "launcher_replica/run_strata_l_googl.py"
+   "source": "launcher_replica/run_strata_l_googl.py",
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77"
   },
   "M": {
-   "label": "Muse-Glimmer-1.5-30B (3090 llamacpp, low)",
+   "label": "Muse-Glimmer-1.5-30B (128K, 16K max, low)",
    "when": "2026-12-18 19:12-19:34",
    "context": 131072,
    "reasoning": "low",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)",
    "sampling": "Muse 1.5 recommended (temp 1.0, top_p 0.95, top_k 64, 16,384 max)",
    "output_cap": "16,384 per call",
    "data": "fresh fetch per run",
@@ -161,6 +183,74 @@
     "NVDA"
    ],
    "source": "launcher_replica/run_muse_tradingagents.py"
+  },
+  "N": {
+   "label": "Muse-Glimmer-1.5-30B (96K q8_0 + Q8 vis, 16K max)",
+   "when": "2026-12-18 19:41-20:04",
+   "context": 98304,
+   "reasoning": "low",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)",
+   "sampling": "Muse 1.5 recommended (temp 1.0, top_p 0.95, top_k 64, 16,384 max; q8_0 KV + Q8 vision)",
+   "output_cap": "16,384 per call",
+   "data": "fresh fetch per run",
+   "tickers": [
+    "GOOGL",
+    "ANT",
+    "NVDA"
+   ],
+   "source": "launcher_replica/run_muse_q8_96k.log"
+  },
+  "O": {
+   "label": "Muse-Glimmer-1.5-30B (96K q8_0 + DFlash tweak, 16K max)",
+   "when": "2026-12-18 20:25-20:42",
+   "context": 98304,
+   "reasoning": "low",
+   "hw": "RTX 3090",
+   "runtime": "llama-server + DFlash tweak",
+   "sampling": "Muse 1.5 recommended (temp 1.0, top_p 0.95, top_k 64, 16,384 max; DFlash tweak)",
+   "output_cap": "16,384 per call",
+   "data": "fresh fetch per run",
+   "tickers": [
+    "GOOGL",
+    "ANT",
+    "NVDA"
+   ],
+   "source": "launcher_replica/run_muse_dflash_ta.log"
+  },
+  "P": {
+   "label": "Muse-Glimmer-1.5-30B (96K q8_0, 64K max, base prompt)",
+   "when": "2026-12-18 21:39-22:02",
+   "context": 98304,
+   "reasoning": "low",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)",
+   "sampling": "Muse 1.5 recommended (temp 1.0, top_p 0.95, top_k 64, 65,536 max; base prompt)",
+   "output_cap": "65,536 per call",
+   "data": "fresh fetch per run",
+   "tickers": [
+    "GOOGL",
+    "ANT",
+    "NVDA"
+   ],
+   "source": "launcher_replica/run_muse_q8_96k_64k.log"
+  },
+  "Q": {
+   "label": "Muse-Glimmer-1.5-30B (96K q8_0, 64K max, updated prompt, b13494)",
+   "when": "2026-12-18 22:12-22:35",
+   "context": 98304,
+   "reasoning": "low",
+   "hw": "RTX 3090",
+   "runtime": "llama-server b13494",
+   "sampling": "Muse 1.5 recommended (temp 1.0, top_p 0.95, top_k 64, 65,536 max; raw-value prompt)",
+   "output_cap": "65,536 per call",
+   "data": "fresh fetch per run",
+   "tickers": [
+    "GOOGL",
+    "ANT",
+    "NVDA"
+   ],
+   "source": "launcher_replica/run_muse_updated_profile.log"
   }
  },
  "runs": [
@@ -191,7 +281,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 99.0,
    "wall_min": 13.92,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -222,7 +314,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 95.0,
    "wall_min": 16.44,
-   "outcome": "REVIEW: no portfolio supplied"
+   "outcome": "REVIEW: no portfolio supplied",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -251,7 +345,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 90.0,
    "wall_min": 12.76,
-   "outcome": "REVIEW: cause not recorded"
+   "outcome": "REVIEW: cause not recorded",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -280,7 +376,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 95.0,
    "wall_min": 16.11,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -311,7 +409,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 90.0,
    "wall_min": 17.85,
-   "outcome": "REVIEW: no portfolio supplied"
+   "outcome": "REVIEW: no portfolio supplied",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -340,7 +440,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 90.0,
    "wall_min": 12.54,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -369,7 +471,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 90.0,
    "wall_min": 34.93,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -398,7 +502,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 90.0,
    "wall_min": 42.29,
-   "outcome": "REVIEW: cause not recorded"
+   "outcome": "REVIEW: cause not recorded",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -427,7 +533,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 95.0,
    "wall_min": 31.61,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -458,7 +566,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 92.0,
    "wall_min": 6.21,
-   "outcome": "REVIEW: no portfolio supplied"
+   "outcome": "REVIEW: no portfolio supplied",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -489,7 +599,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 71.0,
    "wall_min": 6.99,
-   "outcome": "REVIEW: no portfolio supplied"
+   "outcome": "REVIEW: no portfolio supplied",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -520,7 +632,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 74.0,
    "wall_min": 6.72,
-   "outcome": "REVIEW: no portfolio supplied"
+   "outcome": "REVIEW: no portfolio supplied",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -551,7 +665,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 95.0,
    "wall_min": 16.55,
-   "outcome": "REVIEW: no portfolio supplied"
+   "outcome": "REVIEW: no portfolio supplied",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -582,7 +698,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 85.1,
    "wall_min": 53.46,
-   "outcome": "REVIEW: no portfolio supplied"
+   "outcome": "REVIEW: no portfolio supplied",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "A",
@@ -611,7 +729,9 @@
    "claims_rechecked": null,
    "published_quality_pct": 99.0,
    "wall_min": 40.22,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "B",
@@ -639,7 +759,9 @@
    "claims_flagged": null,
    "claims_rechecked": null,
    "wall_min": 11.2,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "B",
@@ -670,7 +792,9 @@
    "claims_flagged": null,
    "claims_rechecked": null,
    "wall_min": 17.37,
-   "outcome": "REVIEW: unsupported-figure flag"
+   "outcome": "REVIEW: unsupported-figure flag",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "B",
@@ -698,7 +822,9 @@
    "claims_flagged": null,
    "claims_rechecked": null,
    "wall_min": 12.79,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "B",
@@ -726,7 +852,9 @@
    "claims_flagged": null,
    "claims_rechecked": null,
    "wall_min": 16.1,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "B",
@@ -754,7 +882,9 @@
    "claims_flagged": null,
    "claims_rechecked": null,
    "wall_min": 13.12,
-   "outcome": "Rating issued"
+   "outcome": "Rating issued",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "C",
@@ -783,7 +913,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.6,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "C",
@@ -812,7 +944,9 @@
    "claims_rechecked": 0,
    "wall_min": 6.2,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -844,7 +978,9 @@
    "claims_rechecked": 0,
    "wall_min": 12.04,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -876,7 +1012,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.96,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -907,7 +1045,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.41,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -939,7 +1079,9 @@
    "claims_rechecked": 0,
    "wall_min": 12.0,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -970,7 +1112,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.54,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1001,7 +1145,9 @@
    "claims_rechecked": 0,
    "wall_min": 12.54,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1032,7 +1178,9 @@
    "claims_rechecked": 1,
    "wall_min": 24.77,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1063,7 +1211,9 @@
    "claims_rechecked": 0,
    "wall_min": 23.27,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1094,7 +1244,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.67,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1125,7 +1277,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.53,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1154,7 +1308,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.81,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1185,7 +1341,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.68,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1216,7 +1374,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.29,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1245,7 +1405,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.45,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1274,7 +1436,9 @@
    "claims_rechecked": 0,
    "wall_min": 19.19,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1303,7 +1467,9 @@
    "claims_rechecked": 0,
    "wall_min": 20.57,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1334,7 +1500,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.96,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1363,7 +1531,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.85,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1394,7 +1564,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.28,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1426,7 +1598,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.33,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1457,7 +1631,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.82,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1486,7 +1662,9 @@
    "claims_rechecked": 0,
    "wall_min": 13.13,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1517,7 +1695,9 @@
    "claims_rechecked": 0,
    "wall_min": 24.53,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "D",
@@ -1546,7 +1726,9 @@
    "claims_rechecked": 0,
    "wall_min": 23.32,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": false
+   "checker_fixed_at_run": false,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1577,7 +1759,9 @@
    "failure": "context overflow in Fundamentals Analyst",
    "checker_fixed_at_run": true,
    "wall_min": 2.16,
-   "outcome": "Failed: context overflow"
+   "outcome": "Failed: context overflow",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1608,7 +1792,9 @@
    "failure": "context overflow in Fundamentals Analyst",
    "checker_fixed_at_run": true,
    "wall_min": 1.53,
-   "outcome": "Failed: context overflow"
+   "outcome": "Failed: context overflow",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1639,7 +1825,9 @@
    "claims_rechecked": 0,
    "wall_min": 6.46,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1670,7 +1858,9 @@
    "claims_rechecked": 1,
    "wall_min": 6.94,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1701,7 +1891,9 @@
    "claims_rechecked": 1,
    "wall_min": 7.38,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1730,7 +1922,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.37,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1761,7 +1955,9 @@
    "claims_rechecked": 3,
    "wall_min": 7.79,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1792,7 +1988,9 @@
    "claims_rechecked": 2,
    "wall_min": 7.75,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1824,7 +2022,9 @@
    "claims_rechecked": 2,
    "wall_min": 12.9,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1855,7 +2055,9 @@
    "claims_rechecked": 1,
    "wall_min": 10.58,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1884,7 +2086,9 @@
    "claims_rechecked": 0,
    "wall_min": 5.81,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1913,7 +2117,9 @@
    "claims_rechecked": 0,
    "wall_min": 6.14,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1944,7 +2150,9 @@
    "claims_rechecked": 0,
    "wall_min": 6.59,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -1973,7 +2181,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.97,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2002,7 +2212,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.33,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2033,7 +2245,9 @@
    "claims_rechecked": 0,
    "wall_min": 6.53,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2062,7 +2276,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.55,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2093,7 +2309,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.44,
    "outcome": "REVIEW: rating and order conflict",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2125,7 +2343,9 @@
    "claims_rechecked": 1,
    "wall_min": 8.16,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2156,7 +2376,9 @@
    "claims_rechecked": 1,
    "wall_min": 7.38,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2185,7 +2407,9 @@
    "claims_rechecked": 0,
    "wall_min": 6.74,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2217,7 +2441,9 @@
    "claims_rechecked": 2,
    "wall_min": 7.57,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2248,7 +2474,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.73,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "E",
@@ -2279,7 +2507,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.88,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2310,7 +2540,9 @@
    "failure": "context overflow in Fundamentals Analyst",
    "checker_fixed_at_run": true,
    "wall_min": 1.8,
-   "outcome": "Failed: context overflow"
+   "outcome": "Failed: context overflow",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2341,7 +2573,9 @@
    "claims_rechecked": 1,
    "wall_min": 9.9,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2370,7 +2604,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.59,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2399,7 +2635,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.56,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2431,7 +2669,9 @@
    "claims_rechecked": 1,
    "wall_min": 9.2,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2463,7 +2703,9 @@
    "claims_rechecked": 1,
    "wall_min": 11.14,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2492,7 +2734,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.25,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2521,7 +2765,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.78,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2550,7 +2796,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.66,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2579,7 +2827,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.44,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2608,7 +2858,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.59,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2637,7 +2889,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.11,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2668,7 +2922,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.48,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2697,7 +2953,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.29,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2726,7 +2984,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.69,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2757,7 +3017,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.91,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2789,7 +3051,9 @@
    "claims_rechecked": 2,
    "wall_min": 8.07,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "F",
@@ -2820,7 +3084,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.87,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -2849,7 +3115,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.03,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -2880,7 +3148,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.0,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -2909,7 +3179,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.82,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -2940,7 +3212,9 @@
    "claims_rechecked": 2,
    "wall_min": 9.75,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -2971,7 +3245,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.79,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3002,7 +3278,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.85,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3033,7 +3311,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.44,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3062,7 +3342,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.56,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3093,7 +3375,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.88,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3124,7 +3408,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.47,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3155,7 +3441,9 @@
    "claims_rechecked": 0,
    "wall_min": 6.97,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3186,7 +3474,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.71,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3217,7 +3507,9 @@
    "claims_rechecked": 2,
    "wall_min": 9.83,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3248,7 +3540,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.72,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3279,7 +3573,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.47,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3308,7 +3604,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.3,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3339,7 +3637,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.69,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "G",
@@ -3368,7 +3668,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.76,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3399,7 +3701,9 @@
    "failure": "context overflow in Fundamentals Analyst",
    "checker_fixed_at_run": true,
    "wall_min": 1.75,
-   "outcome": "Failed: context overflow"
+   "outcome": "Failed: context overflow",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3431,7 +3735,9 @@
    "claims_rechecked": 1,
    "wall_min": 8.68,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3462,7 +3768,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.26,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3491,7 +3799,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.88,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3522,7 +3832,9 @@
    "claims_rechecked": 1,
    "wall_min": 8.0,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3553,7 +3865,9 @@
    "claims_rechecked": 3,
    "wall_min": 8.57,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3584,7 +3898,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.29,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3613,7 +3929,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.59,
    "outcome": "REVIEW: cause not recorded",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3644,7 +3962,9 @@
    "claims_rechecked": 0,
    "wall_min": 5.74,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3675,7 +3995,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.94,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3706,7 +4028,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.85,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3737,7 +4061,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.36,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3766,7 +4092,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.81,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3795,7 +4123,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.87,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3824,7 +4154,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.71,
    "outcome": "REVIEW: cause not recorded",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3856,7 +4188,9 @@
    "claims_rechecked": 1,
    "wall_min": 9.38,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3887,7 +4221,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.85,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "H",
@@ -3918,7 +4254,9 @@
    "claims_rechecked": 1,
    "wall_min": 9.8,
    "outcome": "REVIEW: unsupported-figure flag",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973"
   },
   {
    "batch": "K",
@@ -3949,7 +4287,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.94,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77"
   },
   {
    "batch": "K",
@@ -3978,7 +4318,9 @@
    "claims_rechecked": 0,
    "wall_min": 8.55,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77"
   },
   {
    "batch": "K",
@@ -4009,7 +4351,9 @@
    "claims_rechecked": 0,
    "wall_min": 11.41,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77"
   },
   {
    "batch": "L",
@@ -4038,7 +4382,9 @@
    "claims_rechecked": 0,
    "wall_min": 9.89,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77"
   },
   {
    "batch": "L",
@@ -4067,7 +4413,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.58,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77"
   },
   {
    "batch": "L",
@@ -4098,7 +4446,9 @@
    "claims_rechecked": 0,
    "wall_min": 10.46,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77"
   },
   {
    "batch": "M",
@@ -4129,7 +4479,9 @@
    "claims_rechecked": 0,
    "wall_min": 7.6,
    "outcome": "REVIEW: no portfolio supplied",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)"
   },
   {
    "batch": "M",
@@ -4158,7 +4510,9 @@
    "claims_rechecked": 0,
    "wall_min": 6.47,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)"
   },
   {
    "batch": "M",
@@ -4187,13 +4541,415 @@
    "claims_rechecked": 0,
    "wall_min": 7.58,
    "outcome": "Rating issued",
-   "checker_fixed_at_run": true
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)"
+  },
+  {
+   "batch": "Q",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "GOOGL",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 482.1,
+   "llm_calls": 40,
+   "tool_calls": 31,
+   "prompt_tokens": 541047,
+   "output_tokens": 36287,
+   "tg_tps": 47.6,
+   "pp_tps": 2979.6,
+   "peak_vram_gib": 20.6,
+   "rating": "Hold",
+   "thesis": "Hold",
+   "causes": [],
+   "format_retries": 1,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "wall_min": 8.04,
+   "outcome": "Rating issued",
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "llama-server b13494"
+  },
+  {
+   "batch": "Q",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "ANT",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 442.2,
+   "llm_calls": 41,
+   "tool_calls": 28,
+   "prompt_tokens": 441016,
+   "output_tokens": 34406,
+   "tg_tps": 51.9,
+   "pp_tps": 3446.2,
+   "peak_vram_gib": 20.6,
+   "rating": "Hold",
+   "thesis": "Hold",
+   "causes": [],
+   "format_retries": 1,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "wall_min": 7.37,
+   "outcome": "Rating issued",
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "llama-server b13494"
+  },
+  {
+   "batch": "Q",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "NVDA",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 488.5,
+   "llm_calls": 41,
+   "tool_calls": 33,
+   "prompt_tokens": 649837,
+   "output_tokens": 33987,
+   "tg_tps": 40.8,
+   "pp_tps": 3258.6,
+   "peak_vram_gib": 20.6,
+   "rating": "Hold",
+   "thesis": "Hold",
+   "causes": [],
+   "format_retries": 0,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "wall_min": 8.14,
+   "outcome": "Rating issued",
+   "checker_fixed_at_run": true,
+   "hw": "RTX 3090",
+   "runtime": "llama-server b13494"
+  },
+  {
+   "batch": "N",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "GOOGL",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 450.5,
+   "llm_calls": 40,
+   "tool_calls": 30,
+   "prompt_tokens": null,
+   "output_tokens": 32895,
+   "tg_tps": 42.4,
+   "pp_tps": 3115.7,
+   "peak_vram_gib": 20.6,
+   "rating": "Hold",
+   "thesis": "Hold",
+   "causes": [],
+   "format_retries": 1,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "failed": false,
+   "failure": null,
+   "checker_fixed_at_run": true,
+   "wall_min": 7.51,
+   "outcome": "Rating issued",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)"
+  },
+  {
+   "batch": "N",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "ANT",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 464.1,
+   "llm_calls": 40,
+   "tool_calls": 25,
+   "prompt_tokens": null,
+   "output_tokens": 34222,
+   "tg_tps": 49.0,
+   "pp_tps": 3189.1,
+   "peak_vram_gib": 20.6,
+   "rating": "Hold",
+   "thesis": "Hold",
+   "causes": [],
+   "format_retries": 1,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "failed": false,
+   "failure": null,
+   "checker_fixed_at_run": true,
+   "wall_min": 7.74,
+   "outcome": "Rating issued",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)"
+  },
+  {
+   "batch": "N",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "NVDA",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 491.8,
+   "llm_calls": 40,
+   "tool_calls": 32,
+   "prompt_tokens": null,
+   "output_tokens": 33659,
+   "tg_tps": 38.9,
+   "pp_tps": 3019.2,
+   "peak_vram_gib": 20.6,
+   "rating": "Hold",
+   "thesis": "Hold",
+   "causes": [],
+   "format_retries": 1,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "failed": false,
+   "failure": null,
+   "checker_fixed_at_run": true,
+   "wall_min": 8.2,
+   "outcome": "Rating issued",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)"
+  },
+  {
+   "batch": "O",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "GOOGL",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 488.6,
+   "llm_calls": 41,
+   "tool_calls": 28,
+   "prompt_tokens": null,
+   "output_tokens": 35441,
+   "tg_tps": 68.8,
+   "pp_tps": 3618.5,
+   "peak_vram_gib": 20.6,
+   "rating": "REVIEW",
+   "thesis": "Underweight",
+   "causes": [
+    "UNSUPPORTED_FINANCIAL_CLAIM"
+   ],
+   "format_retries": 1,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 1,
+   "claims_rechecked": 1,
+   "failed": false,
+   "failure": null,
+   "checker_fixed_at_run": true,
+   "wall_min": 8.14,
+   "outcome": "REVIEW: unsupported-figure flag",
+   "hw": "RTX 3090",
+   "runtime": "llama-server + DFlash tweak"
+  },
+  {
+   "batch": "O",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "ANT",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 411.0,
+   "llm_calls": 39,
+   "tool_calls": 30,
+   "prompt_tokens": null,
+   "output_tokens": 31944,
+   "tg_tps": 77.1,
+   "pp_tps": 3812.9,
+   "peak_vram_gib": 20.6,
+   "rating": "Hold",
+   "thesis": "Hold",
+   "causes": [],
+   "format_retries": 0,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "failed": false,
+   "failure": null,
+   "checker_fixed_at_run": true,
+   "wall_min": 6.85,
+   "outcome": "Rating issued",
+   "hw": "RTX 3090",
+   "runtime": "llama-server + DFlash tweak"
+  },
+  {
+   "batch": "O",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "NVDA",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 154.1,
+   "llm_calls": 19,
+   "tool_calls": null,
+   "prompt_tokens": null,
+   "output_tokens": 14458,
+   "tg_tps": 62.8,
+   "pp_tps": 2704.7,
+   "peak_vram_gib": 20.6,
+   "rating": null,
+   "thesis": null,
+   "causes": [],
+   "format_retries": 0,
+   "tool_cap": false,
+   "empty_reports": null,
+   "claims_flagged": null,
+   "claims_rechecked": null,
+   "failed": true,
+   "failure": "exit=1 (stopped early)",
+   "checker_fixed_at_run": true,
+   "wall_min": 2.57,
+   "outcome": "Failed: exit=1 (stopped early)",
+   "hw": "RTX 3090",
+   "runtime": "llama-server + DFlash tweak"
+  },
+  {
+   "batch": "P",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "GOOGL",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 471.4,
+   "llm_calls": 40,
+   "tool_calls": 29,
+   "prompt_tokens": null,
+   "output_tokens": 34412,
+   "tg_tps": 42.5,
+   "pp_tps": 3138.9,
+   "peak_vram_gib": 20.6,
+   "rating": "REVIEW",
+   "thesis": "Underweight",
+   "causes": [
+    "UNSUPPORTED_FINANCIAL_CLAIM"
+   ],
+   "format_retries": 1,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 3,
+   "claims_rechecked": 3,
+   "failed": false,
+   "failure": null,
+   "checker_fixed_at_run": true,
+   "wall_min": 7.86,
+   "outcome": "REVIEW: unsupported-figure flag",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)"
+  },
+  {
+   "batch": "P",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "ANT",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 423.4,
+   "llm_calls": 40,
+   "tool_calls": 27,
+   "prompt_tokens": null,
+   "output_tokens": 31733,
+   "tg_tps": 49.2,
+   "pp_tps": 3300.2,
+   "peak_vram_gib": 20.6,
+   "rating": "REVIEW",
+   "thesis": "Underweight",
+   "causes": [
+    "PORTFOLIO_NOT_PROVIDED"
+   ],
+   "format_retries": 1,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "failed": false,
+   "failure": null,
+   "checker_fixed_at_run": true,
+   "wall_min": 7.06,
+   "outcome": "REVIEW: no portfolio supplied",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)"
+  },
+  {
+   "batch": "P",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "NVDA",
+   "reasoning": "low",
+   "context": 98304,
+   "wall_s": 485.6,
+   "llm_calls": 40,
+   "tool_calls": 32,
+   "prompt_tokens": null,
+   "output_tokens": 32481,
+   "tg_tps": 39.6,
+   "pp_tps": 2402.9,
+   "peak_vram_gib": 20.6,
+   "rating": "REVIEW",
+   "thesis": "Underweight",
+   "causes": [
+    "UNSUPPORTED_FINANCIAL_CLAIM"
+   ],
+   "format_retries": 0,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 1,
+   "claims_rechecked": 1,
+   "failed": false,
+   "failure": null,
+   "checker_fixed_at_run": true,
+   "wall_min": 8.09,
+   "outcome": "REVIEW: unsupported-figure flag",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)"
   }
  ],
  "horse": [
   {
    "model": "Qwen4 Q5_K_XL",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "high",
    "requested": "High (Default)",
    "wall_s": 35.61,
@@ -4207,6 +4963,8 @@
   {
    "model": "Qwen4 Q4_K_S",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "high",
    "requested": "High (Default)",
    "wall_s": 40.36,
@@ -4220,6 +4978,8 @@
   {
    "model": "Qwen3.6 Q5_K_S",
    "family": "Qwen3.6",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "on (no levels)",
    "requested": "High (Default)",
    "wall_s": 26.92,
@@ -4233,6 +4993,8 @@
   {
    "model": "Qwen4 Q6_K_XL",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "high",
    "requested": "High (Default)",
    "wall_s": 36.33,
@@ -4246,6 +5008,8 @@
   {
    "model": "Qwen4 Q6_K_XL",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "low",
    "requested": "Low",
    "wall_s": 18.97,
@@ -4259,6 +5023,8 @@
   {
    "model": "Qwen4 Q6_K_XL",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "off",
    "requested": "Off (Non-Thinking)",
    "wall_s": 16.65,
@@ -4272,6 +5038,8 @@
   {
    "model": "Qwen4 Q5_K_XL",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "low",
    "requested": "Low",
    "wall_s": 17.76,
@@ -4285,6 +5053,8 @@
   {
    "model": "Qwen4 Q5_K_XL",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "off",
    "requested": "Off (Non-Thinking)",
    "wall_s": 21.29,
@@ -4298,6 +5068,8 @@
   {
    "model": "Qwen4 Q4_K_S",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "low",
    "requested": "Low",
    "wall_s": 16.55,
@@ -4311,6 +5083,8 @@
   {
    "model": "Qwen4 Q4_K_S",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "off",
    "requested": "Off (Non-Thinking)",
    "wall_s": 22.17,
@@ -4324,6 +5098,8 @@
   {
    "model": "Qwen3.8 Q6_K_M",
    "family": "Qwen3.8",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "off",
    "requested": "Off (Non-Thinking)",
    "wall_s": 52.41,
@@ -4337,6 +5113,8 @@
   {
    "model": "Qwen3.6 Q5_K_S",
    "family": "Qwen3.6",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "off",
    "requested": "Off (Non-Thinking)",
    "wall_s": 30.87,
@@ -4350,6 +5128,8 @@
   {
    "model": "Qwen4 Q6_K_XL",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "xhigh",
    "requested": "XHigh",
    "wall_s": 47.33,
@@ -4363,6 +5143,8 @@
   {
    "model": "Qwen4 Q5_K_XL",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "xhigh",
    "requested": "XHigh",
    "wall_s": 80.79,
@@ -4376,6 +5158,8 @@
   {
    "model": "Qwen4 Q4_K_S",
    "family": "Qwen4",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "xhigh",
    "requested": "XHigh",
    "wall_s": 59.09,
@@ -4389,6 +5173,8 @@
   {
    "model": "Qwen3.8 Q6_K_M",
    "family": "Qwen3.8",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "xhigh",
    "requested": "XHigh",
    "wall_s": 241.44,
@@ -4402,6 +5188,8 @@
   {
    "model": "Qwen3.8 Q6_K_M",
    "family": "Qwen3.8",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "xhigh",
    "requested": "High (Default)",
    "wall_s": 241.86,
@@ -4415,6 +5203,8 @@
   {
    "model": "Qwen3.8 Q6_K_M",
    "family": "Qwen3.8",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "medium",
    "requested": "Medium",
    "wall_s": 89.48,
@@ -4428,6 +5218,8 @@
   {
    "model": "Qwen3.8 Q6_K_M",
    "family": "Qwen3.8",
+   "hw": "RTX 5090",
+   "runtime": "llama.cpp b12973",
    "effort": "low",
    "requested": "Low",
    "wall_s": 42.02,
@@ -4441,6 +5233,8 @@
   {
    "model": "Qwen4 Strata IQ3_S",
    "family": "Qwen4",
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77",
    "effort": "xhigh",
    "requested": "XHigh",
    "wall_s": 24.79,
@@ -4454,6 +5248,8 @@
   {
    "model": "Qwen4 Strata IQ3_S",
    "family": "Qwen4",
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77",
    "effort": "high",
    "requested": "High (Default)",
    "wall_s": 30.72,
@@ -4467,6 +5263,8 @@
   {
    "model": "Qwen4 Strata IQ3_S",
    "family": "Qwen4",
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77",
    "effort": "low",
    "requested": "Low",
    "wall_s": 15.2,
@@ -4480,6 +5278,8 @@
   {
    "model": "Qwen4 Strata IQ3_S",
    "family": "Qwen4",
+   "hw": "RTX 3090",
+   "runtime": "Strata 0.1.77",
    "effort": "off",
    "requested": "Off (Non-Thinking)",
    "wall_s": 14.48,
@@ -4493,53 +5293,61 @@
   {
    "model": "Muse-Glimmer-1.5-30B",
    "family": "Muse",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)",
    "effort": "xhigh",
    "requested": "XHigh (Default)",
-   "wall_s": 168.55,
-   "tg_tps": 115.9,
-   "tokens": 19467,
+   "wall_s": 135.99,
+   "tg_tps": 111.5,
+   "tokens": 15082,
    "valid_html": true,
    "finish": "stop",
-   "lines": 533,
+   "lines": 459,
    "file": "horse_muse_glimmer_1_5_30b_xhigh.html"
   },
   {
    "model": "Muse-Glimmer-1.5-30B",
    "family": "Muse",
-   "effort": "xhigh",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)",
+   "effort": "high",
    "requested": "High",
-   "wall_s": 137.02,
-   "tg_tps": 124.2,
-   "tokens": 16971,
+   "wall_s": 135.28,
+   "tg_tps": 118.3,
+   "tokens": 15957,
    "valid_html": true,
    "finish": "stop",
-   "lines": 484,
+   "lines": 515,
    "file": "horse_muse_glimmer_1_5_30b_high.html"
   },
   {
    "model": "Muse-Glimmer-1.5-30B",
    "family": "Muse",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)",
    "effort": "medium",
    "requested": "Medium",
-   "wall_s": 53.07,
-   "tg_tps": 157.3,
-   "tokens": 8283,
+   "wall_s": 57.97,
+   "tg_tps": 136.8,
+   "tokens": 7881,
    "valid_html": true,
    "finish": "stop",
-   "lines": 434,
+   "lines": 447,
    "file": "horse_muse_glimmer_1_5_30b_medium.html"
   },
   {
    "model": "Muse-Glimmer-1.5-30B",
    "family": "Muse",
+   "hw": "RTX 3090",
+   "runtime": "llama-server (3090)",
    "effort": "low",
    "requested": "Low",
-   "wall_s": 40.18,
-   "tg_tps": 187.6,
-   "tokens": 7475,
+   "wall_s": 51.5,
+   "tg_tps": 148.4,
+   "tokens": 7596,
    "valid_html": true,
    "finish": "stop",
-   "lines": 508,
+   "lines": 470,
    "file": "horse_muse_glimmer_1_5_30b_low.html"
   }
  ],

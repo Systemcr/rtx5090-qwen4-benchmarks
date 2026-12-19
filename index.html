@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RTX 5090 Local LLM Benchmarks — Live Interactive Viewer</title>
+  <title>RTX 5090 &amp; 3090 Local LLM Benchmarks — Live Interactive Viewer</title>
   <style>
     :root { --bg: #0b0f19; --bar: #121826; --border: #1e293b; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,22 +36,23 @@
   <div class="app">
     <div class="topbar">
       <div class="brand">
-        <span>RTX 5090 Benchmarks</span>
-        <span class="badge">Qwen4 · Qwen3.8 · Qwen3.6</span>
+        <span>RTX 5090 &amp; 3090 Benchmarks</span>
+        <span class="badge">Qwen4 · Qwen3.6 · Muse 1.5 · Qwen3.8</span>
       </div>
       <div class="tabs">
-        <button class="tab active" data-src="horse_frontier_arena.html">🐎 Horse Frontier 3D Arena</button>
-        <button class="tab" data-src="llama_bench_report.html">⚡ llama-bench (32K→96K)</button>
-        <button class="tab" data-src="tradingagents_5model_live_benchmark_report.html">📈 TradingAgents Benchmark (133 Runs)</button>
-        <button class="tab" data-src="mtp_depth_benchmark.html">🚀 5090 vs 3090 Strata (Cleaned)</button>
-        <button class="tab" data-src="all_benchmarks.html">📊 All Runs (Detailed Archive)</button>
+        <button class="tab active" data-src="horse_frontier_arena.html">🐎 Horse Frontier 3D Arena (27)</button>
+        <button class="tab" data-src="llama_bench_report.html">⚡ llama-bench (5090)</button>
+        <button class="tab" data-src="tradingagents_5model_live_benchmark_report.html">📈 TradingAgents (145 Runs)</button>
+        <button class="tab" data-src="mtp_depth_benchmark.html">🚀 5090 vs 3090</button>
+        <button class="tab" data-src="muse_3090_compare.html">🧪 Muse 3090 Compare</button>
+        <button class="tab" data-src="all_benchmarks.html">📊 All Runs (145 Archive)</button>
       </div>
       <div class="actions">
         <a id="openTab" class="link-btn" href="horse_frontier_arena.html" target="_blank">Fullscreen ↗</a>
         <a class="link-btn" href="https://github.com/Systemcr/rtx5090-qwen4-benchmarks" target="_blank">GitHub</a>
       </div>
     </div>
-    <iframe id="viewer" src="horse_frontier_arena.html" sandbox="allow-scripts allow-same-origin"></iframe>
+    <iframe id="viewer" src="horse_frontier_arena.html" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
   </div>
 
   <script>

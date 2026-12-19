@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voxel Fantasy Castle & Village</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#87ceeb;font-family:Georgia,'Times New Roman',serif}
+  #canvas{position:fixed;inset:0;display:block}
+  .ui{position:fixed;z-index:10;pointer-events:none}
+  .title{top:22px;left:26px;color:#fff;text-shadow:0 3px 0 #5a3410,0 6px 22px rgba(0,0,0,.55)}
+  .title h1{font-size:clamp(28px,4.5vw,52px);letter-spacing:3px;line-height:.95;font-weight:900;text-transform:uppercase}
+  .title h1 span{color:#ffd966}
+  .title p{margin-top:8px;font-size:clamp(12px,1.4vw,16px);letter-spacing:4px;text-transform:uppercase;opacity:.95}
+  .badge{top:24px;right:26px;text-align:right}
+  .badge .pill{display:inline-block;background:rgba(20,12,4,.72);color:#ffe9a8;border:1px solid rgba(255,215,102,.65);padding:8px 14px;border-radius:999px;font-size:12px;letter-spacing:2px;text-transform:uppercase;backdrop-filter:blur(6px)}
+  .badge .pill b{color:#fff}
+  .controls{left:26px;bottom:22px;background:rgba(15,10,4,.68);border:1px solid rgba(255,215,102,.35);border-radius:14px;padding:14px 16px;color:#ffeec2;backdrop-filter:blur(8px);max-width:340px;pointer-events:auto}
+  .controls h3{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#ffd966;margin-bottom:9px}
+  .controls div{font-size:13px;line-height:1.7;opacity:.95}
+  .controls kbd{background:#ffd966;color:#3a2200;border-radius:5px;padding:1px 6px;font-family:monospace;font-weight:800;font-size:12px}
+  .stats{right:26px;bottom:22px;text-align:right;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.7);font-size:13px;letter-spacing:1px;line-height:1.8}
+  .stats b{color:#ffd966;font-size:20px}
+  .dayBtn{position:fixed;z-index:11;right:26px;top:82px;background:#ffd966;color:#4a2b00;border:2px solid #fff3c4;border-radius:999px;padding:10px 18px;font-family:inherit;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:.2s}
+  .dayBtn:hover{transform:translateY(-2px) scale(1.03)}
+  .loader{position:fixed;inset:0;z-index:20;background:#1a2b4a;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ffd966;letter-spacing:4px;text-transform:uppercase;transition:opacity .6s}
+  .loader div{width:240px;height:6px;background:rgba(255,255,255,.2);margin-top:16px;border-radius:99px;overflow:hidden}
+  .loader span{display:block;height:100%;width:40%;background:#ffd966;animation:load 1s infinite alternate}
+  @keyframes load{from{transform:translateX(-10px)}to{transform:translateX(210px)}}
+  @media(max-width:700px){.controls,.stats{display:none}.badge{display:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<div class="loader" id="loader"><div>🏰 Building Castle</div><div><span></span></div></div>
+
+<div class="ui title"><h1>Voxel <span>Kingdom</span></h1><p>Castle • Village • River • Forest</p></div>
+<div class="ui badge"><span class="pill">✦ Procedural &nbsp;•&nbsp; <b id="voxelCount">0</b> Voxels &nbsp;•&nbsp; 100% Three.js</span></div>
+<button class="dayBtn" id="dayBtn">☀️ Day / Night</button>
+
+<div class="ui controls">
+  <h3>⚔️ Explore the Realm</h3>
+  <div><kbd>Drag</kbd> Orbit &nbsp; <kbd>Scroll</kbd> Zoom &nbsp; <kbd>Right-Drag</kbd> Pan</div>
+  <div>🏰 Castle &nbsp; 🏠 Village &nbsp; 🌉 Stone Bridge</div>
+  <div>🌲 Forest &nbsp; 💧 Animated River &nbsp; 🔥 Torch Fire</div>
+</div>
+<div class="ui stats"><b id="fps">60</b> FPS &nbsp;•&nbsp; <span id="clock">☀️ Midday</span><br>Click flags & torches to explore!</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- RENDERER / SCENE ----------
+const canvas = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x9fd3f0, 55, 145);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 300);
+camera.position.set(34, 28, 38);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 4, 0);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.maxPolarAngle = Math.PI * 0.48; controls.minDistance = 12; controls.maxDistance = 95;
+controls.autoRotate = true; controls.autoRotateSpeed = 0.45;
+renderer.domElement.addEventListener('pointerdown', ()=> controls.autoRotate=false, {once:true});
+
+// ---------- LIGHTS ----------
+const hemi = new THREE.HemisphereLight(0xcfeaff, 0x4a6b35, 1.1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff2c4, 2.6);
+sun.position.set(38, 52, 22); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-48; sun.shadow.camera.right=48; sun.shadow.camera.top=48; sun.shadow.camera.bottom=-48;
+sun.shadow.camera.near=5; sun.shadow.camera.far=130; sun.shadow.bias=-0.0006;
+scene.add(sun);
+const amb = new THREE.AmbientLight(0xffffff, 0.25); scene.add(amb);
+
+// ---------- PALETTE ----------
+const C = {
+  grass:0x5da244, grass2:0x6cb84e, grassDry:0xa8b85a, dirt:0x8a5a32, dirtD:0x6e4423, rock:0x8d8d94, rockD:0x6b6b74,
+  stone:0xa8a8b0, stoneD:0x7d7d88, stoneL:0xc9c9d1, brick:0x9a4a34, brickD:0x7a3826, roof:0xb43a2a, roofD:0x8e2b1f,
+  roofBlue:0x3a6aa8, roofGold:0xd99a2b, wood:0x7a4d24, woodD:0x5c3715, woodL:0xa06b33, white:0xf2ead6, cream:0xefe0b8,
+  gold:0xffc933, goldD:0xc98f1a, dark:0x2b2320, glass:0x8fd8ff, glassW:0xfff3a0, leaf:0x2f7d33, leaf2:0x3fa344,
+  leafL:0x6ac25a, leafA:0xd97a2e, trunk:0x5a3a1e, water:0x2e8ac8, snow:0xf4f8ff, purple:0x8a5ac8, redFlag:0xd32f2f
+};
+
+// ---------- VOXEL ENGINE (Instanced) ----------
+const voxels = []; // {x,y,z,c, size}
+const keyMap = new Map();
+function V(x,y,z,c, sz=1){ const k=`${Math.round(x)},${Math.round(y)},${Math.round(z)}`; if(keyMap.has(k)) return; keyMap.set(k,1); voxels.push({x,y,z,c,sz}); }
+function Box(cx,cy,cz,w,h,d,c, step=1){
+  for(let x=cx-Math.floor(w/2); x<cx+Math.ceil(w/2); x+=step)
+    for(let y=cy; y<cy+h; y+=step)
+      for(let z=cz-Math.floor(d/2); z<cz+Math.ceil(d/2); z+=step) V(x,y,z,c);
+}
+function rand(a,b){return a+Math.random()*(b-a)}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function hash(x,z){ let n=Math.sin(x*127.1+z*311.7)*43758.5453; return n-Math.floor(n); }
+
+// Terrain height - plateau for castle, river valley at x > 14
+function terrainH(x,z){
+  let h = Math.sin(x*0.16)*Math.cos(z*0.14)*1.2 + Math.sin(x*0.45+z*0.3)*0.4;
+  if(x>12) h -= (x-12)*0.35; // riverbank slope
+  if(Math.hypot(x,z)<11) h = Math.max(h, 1.2); // castle plateau
+  return Math.round(h);
+}
+
+// ---------- TERRAIN ----------
+const SIZE=46;
+for(let x=-SIZE;x<=SIZE;x++) for(let z=-SIZE;z<=SIZE;z++){
+  let h = terrainH(x,z);
+  // River channel
+  const riverCenter = 18 + Math.sin(z*0.22)*3.2;
+  const distRiver = Math.abs(x - riverCenter);
+  if(distRiver < 3.2) h = Math.min(h, -2);
+  else if(distRiver < 4.6) h = Math.min(h, 0);
+
+  // Path from village to castle & bridge
+  const onPath = (Math.abs(z - (Math.sin(x*0.2)*1.2))<1 && x>-6 && x<15) || (Math.abs(x-2)<1 && z>-16 && z<14);
+  if(onPath && distRiver>4) h = Math.max(h, 0);
+
+  V(x,h,z, distRiver<4.2 ? C.dirt : (hash(x,z)>0.86? C.grassDry : (hash(x,z)>0.5? C.grass : C.grass2)));
+  if(h>0) V(x,h-1,z, C.dirt);
+  V(x,h-2,z, C.rockD);
+  // Decorative flowers / stones on top
+  if(distRiver>4.5 && Math.hypot(x,z)>12 && Math.random()<0.018) V(x,h+1,z, pick([0xff6b9d,0xffffff,0xffd93d,0xb565d8]));
+  if(distRiver>4.5 && Math.random()<0.008) V(x,h+1,z, C.rock);
+}
+// Riverbed sand
+for(let z=-SIZE;z<=SIZE;z++){ const rc=Math.round(18+Math.sin(z*0.22)*3.2); for(let dx=-2;dx<=2;dx++) V(rc+dx,-3,z, C.dirtD); }
+
+// ---------- HELPERS ----------
+function tower(x,z,h, radius=2, topColor=C.roof){
+  const baseY = terrainH(x,z);
+  for(let y=0;y<h;y++){
+    const r = y>h-2 ? radius : radius+ (y<2?1:0);
+    for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++){
+      if(Math.abs(dx)===r || Math.abs(dz)===r || Math.hypot(dx,dz)<=r+0.3){
+        if(y===0) V(x+dx, baseY, z+dz, C.stoneD);
+        else if(y===h-1) V(x+dx, baseY+y, z+dz, C.stoneL);
+        else V(x+dx, baseY+y, z+dz, pick([C.stone,C.stone,C.stoneD]));
+      }
+    }
+  }
+  // Conical roof
+  for(let i=0;i<3;i++){ const r=radius-i; for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++) if(Math.abs(dx)===r||Math.abs(dz)===r) V(x+dx, baseY+h+i, z+dz, i===2? C.gold : topColor); }
+  V(x, baseY+h+3, z, C.gold); V(x, baseY+h+4, z, C.gold);
+  // Window
+  V(x, baseY+2, z-radius-1, C.glassW); V(x, baseY+3, z-radius-1, C.glass);
+  return baseY+h;
+}
+function crenellations(x,z,w,d,y){
+  for(let i=0;i<w;i+=2) V(x-Math.floor(w/2)+i, y, z-Math.floor(d/2), C.stoneL);
+  for(let i=0;i<w;i+=2) V(x-Math.floor(w/2)+i, y, z+Math.floor(d/2), C.stoneL);
+  for(let i=0;i<d;i+=2) V(x-Math.floor(w/2), y, z-Math.floor(d/2)+i, C.stoneL);
+  for(let i=0;i<d;i+=2) V(x+Math.floor(w/2), y, z-Math.floor(d/2)+i, C.stoneL);
+}
+function house(x,z,roofC=C.roof, rot=0){
+  const y=terrainH(x,z);
+  // Base 4x3x4
+  for(let dx=-2;dx<=2;dx++) for(let dz=-2;dz<=2;dz++){
+    V(x+dx,y,z+dz,C.dirtD);
+    if(Math.abs(dx)<2 && Math.abs(dz)<2) V(x+dx,y+1,z+dz,C.white);
+    else V(x+dx,y+1,z+dz, pick([C.white,C.cream]));
+  }
+  // Walls
+  for(let dy=0;dy<2;dy++) for(let dx=-2;dx<=2;dx++){
+    V(x+dx,y+2+dy,z-2, pick([C.cream,C.white])); V(x+dx,y+2+dy,z+2, pick([C.cream,C.white]));
+    V(x-2,y+2+dy,z+dx, pick([C.cream,C.white])); V(x+2,y+2+dy,z+dx, pick([C.cream,C.white]));
+  }
+  // Door + windows
+  V(x,y+1,z+3,C.woodD); V(x,y+2,z+3,C.wood);
+  V(x-1,y+2,z+3,C.glassW); V(x+1,y+2,z+3,C.glassW);
+  // Pyramid roof
+  for(let i=0;i<3;i++){ const r=3-i; for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++) if(Math.abs(dx)===r||Math.abs(dz)===r) V(x+dx,y+4+i,z+dz, i===2?C.gold:roofC); }
+  V(x,y+7,z,C.gold);
+  // Chimney
+  V(x+1,y+4,z-1,C.brick); V(x+1,y+5,z-1,C.brickD);
+  // Wooden frame corners
+  V(x-2,y+1,z-2,C.wood); V(x+2,y+1,z-2,C.wood); V(x-2,y+1,z+2,C.wood); V(x+2,y+1,z+2,C.wood);
+}
+function tree(x,z, autumn=false){
+  const y=terrainH(x,z); if(y<-1) return;
+  V(x,y+1,z,C.trunk); V(x,y+2,z,C.trunk); V(x,y+3,z,pick([C.trunk,C.woodD]));
+  const cols = autumn? [C.leafA,0xe89a3a,0xb85a1e] : [C.leaf,C.leaf2,C.leafL];
+  for(let dx=-2;dx<=2;dx++) for(let dz=-2;dz<=2;dz++) for(let dy=3;dy<=5;dy++){
+    if(Math.abs(dx)+Math.abs(dz)+ (dy===5?2:0) <= (dy===3?4:3) && Math.random()>0.15) V(x+dx,y+dy,z+dz, pick(cols));
+  }
+  V(x,y+6,z, pick(cols));
+}
+function pine(x,z){
+  const y=terrainH(x,z); if(y<-1) return;
+  V(x,y+1,z,C.trunk); V(x,y+2,z,C.trunk);
+  for(let i=0;i<4;i++){ const r=2-i; if(r<0)break; for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++) if(Math.hypot(dx,dz)<=r+0.4) V(x+dx,y+3+i,z+dz, pick([C.leaf,0x256b2e,C.leaf2])); }
+  V(x,y+7,z,C.snow);
+}
+function lampPost(x,z){
+  const y=terrainH(x,z); V(x,y+1,z,C.dark); V(x,y+2,z,C.dark); V(x,y+3,z,C.gold); V(x,y+4,z,C.glassW);
+}
+
+// ---------- CASTLE (center) ----------
+const cy = terrainH(0,0);
+// Outer walls
+for(let i=-11;i<=11;i++){
+  for(let y=0;y<5;y++){
+    if(!(Math.abs(i)<2 && y<3 && false)) { V(i, cy+y, -11, C.stone); V(i, cy+y, 11, C.stone); }
+    V(-11, cy+y, i, C.stone); V(11, cy+y, i, C.stone);
+  }
+  if(i%2===0){ V(i, cy+5, -11, C.stoneL); V(i, cy+5, 11, C.stoneL); V(-11, cy+5, i, C.stoneL); V(11, cy+5, i, C.stoneL); }
+}
+// Main gate arch (south)
+for(let y=0;y<3;y++){ V(-1, cy+y, 12, C.wood); V(1, cy+y, 12, C.wood); } V(0, cy+3, 12, C.stoneL); V(-1, cy+4, 12, C.stoneL); V(1, cy+4, 12, C.stoneL);
+// Corner towers
+tower(-11,-11,9,2,C.roof); tower(11,-11,9,2,C.roof); tower(-11,11,9,2,C.roof); tower(11,11,9,2,C.roof);
+// Keep
+for(let dx=-3;dx<=3;dx++) for(let dz=-3;dz<=3;dz++) for(let y=0;y<7;y++){
+  if(Math.abs(dx)===3||Math.abs(dz)===3) V(dx, cy+y, dz, pick([C.brick,C.stone,C.brickD]));
+  else if(y===6) V(dx, cy+y, dz, C.stoneL);
+}
+for(let i=-3;i<=3;i+=2){ V(i,cy+7,-3,C.stoneL); V(i,cy+7,3,C.stoneL); V(-3,cy+7,i,C.stoneL); V(3,cy+7,i,C.stoneL); }
+// Keep roof + central spire
+for(let i=0;i<4;i++){ const r=4-i; for(let dx=-r;dx<=r;dx++) for(let dz=-r;dz<=r;dz++) if(Math.abs(dx)===r||Math.abs(dz)===r) V(dx, cy+7+i, dz, i>2?C.gold:C.roof); }
+V(0,cy+12,0,C.gold); V(0,cy+13,0,C.gold); V(0,cy+14,0,C.gold);
+// Keep windows (glowing)
+for(let y=1;y<6;y+=2){ V(0,cy+y,4,C.glassW); V(0,cy+y,-4,C.glass); V(4,cy+y,0,C.glassW); V(-4,cy+y,0,C.glass); }
+// Inner courtyard: fountain, gold pile, banners poles
+V(0,cy+1,0,C.stoneL); V(1,cy+1,0,C.glass); V(-1,cy+1,0,C.glass); V(0,cy+1,1,C.glass); V(0,cy+1,-1,C.glass); V(0,cy+2,0,C.stoneL);
+// Small inner towers
+tower(-5,-5,5,1,C.roofBlue); tower(5,5,5,1,C.roofBlue); tower(5,-5,4,1,C.roofGold); tower(-5,5,4,1,C.roofGold);
+// Banner poles inside
+for(const [bx,bz] of [[-7,0],[7,0],[0,-7],[0,7]]){ V(bx,cy+1,bz,C.woodD); V(bx,cy+2,bz,C.wood); V(bx,cy+3,bz,C.wood); }
+
+// ---------- VILLAGE (southwest / west) ----------
+house(-18, 6, C.roof); house(-15, 13, C.roofBlue); house(-22, 13, C.roofGold); house(-20, -2, C.roof);
+house(-26, 6, C.roofD); house(-13, 2, C.roof); house(-28, -8, C.roofBlue); house(-16, -11, C.roof);
+house(-8, 17, C.roofGold); house(-24, 20, C.roof); house(4, 17, C.roofBlue); house(-10, -18, C.roof);
+house(8, -14, C.roof); house(-6, -22, C.roofD); house(13, -18, C.roofGold); house(-30, -16, C.roofBlue);
+// Market stalls
+for(const [mx,mz] of [[-12,8],[-9,11],[6,10]]){
+  const y=terrainH(mx,mz); V(mx,y+1,mz,C.woodD); V(mx+2,y+1,mz,C.woodD); V(mx,y+2,mz,C.wood); V(mx+2,y+2,mz,C.wood);
+  for(let i=0;i<3;i++) V(mx+i,y+3,mz, pick([C.redFlag,C.gold,0x3a9e4d]));
+  V(mx,y+1,mz+1, pick([C.redFlag,C.gold,0x3a9e4d])); V(mx+1,y+1,mz+1, C.glassW);
+}
+// Well
+{ const y=terrainH(-14,9); V(-14,y+1,9,C.stone); V(-13,y+1,9,C.stone); V(-14,y+1,8,C.stone); V(-14,y+1,10,C.stone); V(-14,y+2,9,C.woodD); V(-13,y+2,9,C.wood); V(-15,y+2,9,C.wood); V(-14,y+3,9,C.roof); }
+// Lamps along path
+lampPost(-6,2); lampPost(-2,6); lampPost(4,2); lampPost(10,0); lampPost(-14,12); lampPost(-18,3);
+
+// ---------- BRIDGE over river ----------
+const bridgeZ = 0;
+for(let x=14;x<=23;x++){
+  const y = terrainH(x,bridgeZ);
+  // Stone arch supports
+  V(x, y+1, -2, C.stoneD); V(x, y+1, 2, C.stoneD); V(x, y+1, -3, C.stone); V(x, y+1, 3, C.stone);
+  // Deck
+  for(let dz=-2;dz<=2;dz++) V(x, y+2, dz, pick([C.wood,C.woodL]));
+  // Railings
+  if(x%2===0){ V(x, y+3, -2, C.woodD); V(x, y+3, 2, C.woodD); V(x, y+3, -1, C.woodD); V(x, y+3, 1, C.woodD); }
+  if(x===14||x===23) V(x, y+3, 0, C.gold);
+}
+// Bridge lanterns
+V(18, terrainH(18,0)+4, -2, C.glassW); V(18, terrainH(18,0)+3, -2, C.dark);
+
+// ---------- FOREST & DECOR ----------
+for(let x=-SIZE;x<=SIZE;x++) for(let z=-SIZE;z<=SIZE;z++){
+  const dRiver = Math.abs(x - (18+Math.sin(z*0.22)*3.2));
+  if(dRiver<5 || Math.hypot(x,z)<12.5) continue;
+  if(Math.abs(z)<2 && x>-8 && x<14) continue; // keep path clear
+  if(hash(x*3.7,z*1.9)>0.94) tree(x,z, hash(x,z)>0.75);
+  else if(hash(x*5.1,z*2.3)>0.965) pine(x,z);
+}
+for(let i=0;i<26;i++){ const x=Math.round(rand(-42,42)), z=Math.round(rand(-42,42)); if(Math.abs(x-18)>5 && Math.hypot(x,z)>13) tree(x,z, Math.random()>0.8); }
+for(let i=0;i<18;i++){ const x=Math.round(rand(-42,42)), z=Math.round(rand(-42,42)); if(Math.abs(x-18)>5 && Math.hypot(x,z)>13) pine(x,z); }
+// Rocks / bushes
+for(let i=0;i<80;i++){ const x=Math.round(rand(-44,44)), z=Math.round(rand(-44,44)); const y=terrainH(x,z); if(Math.abs(x-18)>4) V(x,y+1,z, pick([C.rock,C.leaf,C.leaf2,C.bush||0x4caf50])); }
+
+// ---------- BUILD INSTANCED MESHES ----------
+const geo = new THREE.BoxGeometry(1,1,1);
+const palette = {};
+function getMat(hex){
+  if(!palette[hex]){ const m=new THREE.MeshLambertMaterial({color:hex}); palette[hex]=m; }
+  return palette[hex];
+}
+const byColor = new Map();
+voxels.forEach(v=>{ if(!byColor.has(v.c)) byColor.set(v.c, []); byColor.get(v.c).push(v); });
+const dummy = new THREE.Object3D();
+byColor.forEach((list, color)=>{
+  const mesh = new THREE.InstancedMesh(geo, getMat(color), list.length);
+  list.forEach((v,i)=>{ dummy.position.set(v.x, v.y+0.5, v.z); dummy.scale.setScalar(v.sz); dummy.rotation.set(0,0,0); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); });
+  mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh);
+});
+document.getElementById('voxelCount').textContent = voxels.length.toLocaleString();
+
+// ---------- WATER (animated) ----------
+const waterGeo = new THREE.PlaneGeometry(90, 96, 24, 24);
+const waterMat = new THREE.MeshPhongMaterial({color:0x2e8ac8, transparent:true, opacity:0.82, shininess:120, specular:0xffffff, flatShading:true});
+const water = new THREE.Mesh(waterGeo, waterMat);
+water.rotation.x = -Math.PI/2; water.position.set(18, -1.6, 0); water.receiveShadow = true; scene.add(water);
+// Foam / lily pads
+const foamMat = new THREE.MeshLambertMaterial({color:0xeaf8ff});
+for(let i=0;i<18;i++){ const f=new THREE.Mesh(new THREE.BoxGeometry(rand(0.6,1.4),0.12,rand(0.5,1.1)), foamMat); f.position.set(18+Math.sin(i*2.3)*2.8+rand(-0.8,0.8), -1.45, rand(-44,44)); scene.add(f); }
+
+// ---------- FLAGS (animated cloth) ----------
+const flags=[];
+function makeFlag(x,y,z,color){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,3.2,6), new THREE.MeshLambertMaterial({color:0x5c3715}));
+  pole.position.set(x,y+1.6,z); pole.castShadow=true; scene.add(pole);
+  const g=new THREE.PlaneGeometry(1.9,1,8,3); g.translate(0.95,0,0);
+  const m=new THREE.Mesh(g, new THREE.MeshLambertMaterial({color, side:THREE.DoubleSide}));
+  m.position.set(x,y+2.9,z); m.castShadow=true; scene.add(m); flags.push({mesh:m, t:Math.random()*10});
+}
+makeFlag(0,cy+11,0, C.redFlag); makeFlag(-11,cy+10,-11, C.gold); makeFlag(11,cy+10,11, C.redFlag);
+makeFlag(-11,cy+10,11, 0x3a6aa8); makeFlag(11,cy+10,-11, 0x3a6aa8); makeFlag(-5,cy+6,-5, C.redFlag);
+
+// ---------- TORCHES / FIRE ----------
+const flames=[];
+function torch(x,y,z){
+  const p=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,1.1,6), new THREE.MeshLambertMaterial({color:0x5c3715}));
+  p.position.set(x,y+0.55,z); scene.add(p);
+  const f=new THREE.Mesh(new THREE.OctahedronGeometry(0.28), new THREE.MeshBasicMaterial({color:0xffaa22}));
+  f.position.set(x,y+1.3,z); scene.add(f); flames.push(f);
+  const light=new THREE.PointLight(0xff9933, 12, 9, 2); light.position.set(x,y+1.4,z); scene.add(light); flames.push({light, base:12});
+}
+torch(-1,cy+1,13); torch(1,cy+1,13); torch(-11,cy+1,-9); torch(11,cy+1,-9); torch(-11,cy+1,9); torch(11,cy+1,9);
+
+// ---------- CLOUDS & SKY ----------
+const clouds=[];
+for(let i=0;i<9;i++){
+  const grp=new THREE.Group();
+  for(let j=0;j<4;j++){ const c=new THREE.Mesh(new THREE.BoxGeometry(rand(3,6),1,rand(2,3.5)), new THREE.MeshLambertMaterial({color:0xffffff, transparent:true, opacity:0.92})); c.position.set(j*2.2-3, rand(-0.3,0.3), rand(-1,1)); grp.add(c); }
+  grp.position.set(rand(-55,55), rand(24,32), rand(-55,55)); scene.add(grp); clouds.push(grp);
+}
+// Sun sprite
+const sunSprite=new THREE.Mesh(new THREE.SphereGeometry(2.2,16,16), new THREE.MeshBasicMaterial({color:0xffee88})); sunSprite.position.set(55,42,28); scene.add(sunSprite);
+const moonSprite=new THREE.Mesh(new THREE.SphereGeometry(1.8,16,16), new THREE.MeshBasicMaterial({color:0xeef2ff})); moonSprite.position.set(-55,42,-28); moonSprite.visible=false; scene.add(moonSprite);
+
+// ---------- DAY / NIGHT ----------
+let isNight=false;
+document.getElementById('dayBtn').addEventListener('click', ()=>{
+  isNight=!isNight;
+  document.getElementById('dayBtn').textContent = isNight ? '🌙 Night Mode' : '☀️ Day / Night';
+  document.getElementById('clock').textContent = isNight ? '🌙 Moonlit Night' : '☀️ Midday';
+  scene.background.set(isNight?0x0b1630:0x87ceeb); scene.fog.color.set(isNight?0x16234a:0x9fd3f0);
+  sun.intensity = isNight?0.35:2.6; sun.color.set(isNight?0x8fb0ff:0xfff2c4);
+  hemi.intensity = isNight?0.35:1.1; amb.intensity = isNight?0.12:0.25;
+  sunSprite.visible=!isNight; moonSprite.visible=isNight;
+  waterMat.color.set(isNight?0x123a66:0x2e8ac8);
+});
+
+// ---------- ANIMATION ----------
+const clock = new THREE.Clock(); let frames=0, fpsT=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  water.position.y = -1.6 + Math.sin(t*1.4)*0.07;
+  const pos = waterGeo.attributes.position;
+  for(let i=0;i<pos.count;i++){ pos.setZ(i, Math.sin(pos.getX(i)*0.7 + t*1.8)*0.12 + Math.cos(pos.getY(i)*0.6 + t*1.2)*0.08); }
+  pos.needsUpdate = true; waterGeo.computeVertexNormals();
+  flags.forEach(f=>{ const p=f.mesh.geometry.attributes.position; for(let i=0;i<p.count;i++){ const x=p.getX(i); p.setZ(i, Math.sin(t*5 + x*2 + f.t)*0.18*(x/1.9)); } p.needsUpdate=true; f.mesh.geometry.computeVertexNormals(); });
+  flames.forEach(f=>{ if(f.isMesh){ f.scale.setScalar(1+Math.sin(t*9+f.position.x)*0.25); f.rotation.y+=0.08; f.position.y+=Math.sin(t*7)*0.005; } else { f.light.intensity = f.base*(0.85+Math.sin(t*8)*0.15); } });
+  clouds.forEach((c,i)=>{ c.position.x += Math.sin(t*0.1+i)*0.01 + 0.02; if(c.position.x>65) c.position.x=-65; });
+  controls.update(); renderer.render(scene,camera);
+  frames++; fpsT+=clock.getDelta?0:0; if(Date.now()%1000<20) {}
+  // simple FPS
+  if(!animate._l) animate._l=performance.now();
+  if(performance.now()-animate._l>1000){ document.getElementById('fps').textContent=Math.round(frames*1000/(performance.now()-animate._l)); frames=0; animate._l=performance.now(); }
+}
+animate();
+setTimeout(()=>{ const l=document.getElementById('loader'); l.style.opacity='0'; setTimeout(()=>l.remove(),650); }, 700);
+addEventListener('resize', ()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+</script>
+</body>
+</html>

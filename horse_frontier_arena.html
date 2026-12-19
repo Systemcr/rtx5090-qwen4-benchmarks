@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Horse Frontier Arena — 7 Models × Effort Levels (RTX 5090 + 3090)</title>
+  <title>Horse Frontier Arena — 7 Models × Effort Levels (RTX 5090 + RTX 3090)</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root { --bg: #0b0f19; --card: #121826; --border: #1e293b; --text: #f1f5f9; --muted: #94a3b8; }
@@ -54,6 +54,22 @@
     th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:last-child, td:last-child { text-align: left; }
     th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
     .footer { margin-top: 20px; text-align: center; font-size: 12px; color: var(--muted); }
+
+    .hw { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; letter-spacing: 0.03em; }
+    .hw-5090 { background: rgba(56,189,248,0.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.28); }
+    .hw-3090 { background: rgba(245,158,11,0.14); color: #fcd34d; border: 1px solid rgba(245,158,11,0.28); }
+    .btn { cursor: pointer; font-family: inherit; }
+    .btn:hover { background: rgba(56,189,248,0.24); }
+    .btn.disabled { opacity: 0.45; cursor: not-allowed; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 18px; }
+    .filter-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    /* Fullscreen modal fallback (works inside sandboxed iframes too!) */
+    .fs-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: #050810; flex-direction: column; }
+    .fs-modal.open { display: flex; }
+    .fs-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #121826; border-bottom: 1px solid var(--border); gap: 12px; }
+    .fs-title { font-weight: 700; font-size: 14px; }
+    .fs-actions { display: flex; gap: 8px; }
+    .fs-modal iframe { flex: 1; width: 100%; height: 100%; border: none; background: #070a12; }
     @media (max-width: 900px) { .grid, .charts { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -61,155 +77,164 @@
   <div class="container">
     <div class="header">
       <div>
-        <div class="eyebrow">Procedural 3D Galloping Horse · 7 Models × Reasoning Effort Levels · RTX 5090 + 3090 (Strata & Muse-Glimmer-1.5)</div>
+        <div class="eyebrow">Procedural 3D Galloping Horse · 7 Models × Reasoning Effort Levels · RTX 5090 (llama.cpp) + RTX 3090 (Strata & Muse 1.5)</div>
         <h1>🐎 Horse Frontier Arena — Multi-Effort Showdown</h1>
         <div class="sub">Filter by Effort Level · Drag inside any viewport to orbit · Includes estimated Reasoning vs. Code generation time</div>
       </div>
     </div>
 
-    <div class="filters">
-      <button class="fbtn active" data-filter="all">All Runs (27)</button>
+    <div class="filter-row">
+      <div class="filters" style="margin:0">
+        <span class="filter-lbl">Effort:</span>
+        <button class="fbtn active" data-filter="all">All (27)</button>
       <button class="fbtn" data-filter="xhigh">XHigh (6)</button>
       <button class="fbtn" data-filter="high">High (7)</button>
       <button class="fbtn" data-filter="medium">Medium (2)</button>
       <button class="fbtn" data-filter="low">Low (6)</button>
       <button class="fbtn" data-filter="off">Off (6)</button>
+      </div>
+      <div class="filters" id="hwFilters" style="margin:0">
+        <span class="filter-lbl">GPU:</span>
+        <button class="fbtn active" data-hw="all">All GPUs</button>
+        <button class="fbtn" data-hw="5090">RTX 5090 (19)</button>
+        <button class="fbtn" data-hw="3090">RTX 3090 (8)</button>
+      </div>
     </div>
 
     <div class="grid">
 
-      <div class="arena-card" data-effort="xhigh">
+      <div class="arena-card" data-hw="3090" data-effort="xhigh">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#f59e0b"></span>Qwen4-35B-A3B Strata-IQ3_S <span class="eff eff-xhigh">XHigh</span></h3>
+            <h3><span class="dot" style="background:#f59e0b"></span>Qwen4-35B-A3B Strata-IQ3_S <span class="hw hw-3090">3090</span> <span class="eff eff-xhigh">XHigh</span></h3>
             <div class="meta">
               <strong>24.79s</strong> total (🧠 7.1s think · 💻 17.7s code) ·
-              <strong>284.8 t/s</strong> · 6,818 tok · 398 lines
+              <strong>284.8 t/s</strong> · 6,818 tok · 398 lines · MTP-only
             </div>
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_strata_iq3_s_xhigh.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_strata_iq3_s_xhigh.html" data-title="Qwen4-35B-A3B Strata-IQ3_S (XHigh) — RTX 3090">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_strata_iq3_s_xhigh.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="high">
+      <div class="arena-card" data-hw="3090" data-effort="high">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#f59e0b"></span>Qwen4-35B-A3B Strata-IQ3_S <span class="eff eff-high">High (Default)</span></h3>
+            <h3><span class="dot" style="background:#f59e0b"></span>Qwen4-35B-A3B Strata-IQ3_S <span class="hw hw-3090">3090</span> <span class="eff eff-high">High (Default)</span></h3>
             <div class="meta">
               <strong>30.72s</strong> total (🧠 15.3s think · 💻 15.4s code) ·
-              <strong>270.3 t/s</strong> · 8,221 tok · 331 lines
+              <strong>270.3 t/s</strong> · 8,221 tok · 331 lines · MTP-only
             </div>
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_strata_iq3_s_high.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_strata_iq3_s_high.html" data-title="Qwen4-35B-A3B Strata-IQ3_S (High (Default)) — RTX 3090">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_strata_iq3_s_high.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="low">
+      <div class="arena-card" data-hw="3090" data-effort="low">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#f59e0b"></span>Qwen4-35B-A3B Strata-IQ3_S <span class="eff eff-low">Low</span></h3>
+            <h3><span class="dot" style="background:#f59e0b"></span>Qwen4-35B-A3B Strata-IQ3_S <span class="hw hw-3090">3090</span> <span class="eff eff-low">Low</span></h3>
             <div class="meta">
               <strong>15.20s</strong> total (🧠 3.3s think · 💻 11.9s code) ·
-              <strong>284.6 t/s</strong> · 4,252 tok · 294 lines
+              <strong>284.6 t/s</strong> · 4,252 tok · 294 lines · MTP-only
             </div>
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_strata_iq3_s_low.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_strata_iq3_s_low.html" data-title="Qwen4-35B-A3B Strata-IQ3_S (Low) — RTX 3090">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_strata_iq3_s_low.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="off">
+      <div class="arena-card" data-hw="3090" data-effort="off">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#f59e0b"></span>Qwen4-35B-A3B Strata-IQ3_S <span class="eff eff-off">Off (Non-Thinking)</span></h3>
+            <h3><span class="dot" style="background:#f59e0b"></span>Qwen4-35B-A3B Strata-IQ3_S <span class="hw hw-3090">3090</span> <span class="eff eff-off">Off (Non-Thinking)</span></h3>
             <div class="meta">
               <strong>14.48s</strong> total (🧠 0.0s think · 💻 14.5s code) ·
-              <strong>293.9 t/s</strong> · 4,184 tok · 412 lines
+              <strong>293.9 t/s</strong> · 4,184 tok · 412 lines · MTP-only
             </div>
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_strata_iq3_s_off.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_strata_iq3_s_off.html" data-title="Qwen4-35B-A3B Strata-IQ3_S (Off (Non-Thinking)) — RTX 3090">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_strata_iq3_s_off.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="xhigh">
+      <div class="arena-card" data-hw="3090" data-effort="xhigh">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#2dd4bf"></span>Muse-Glimmer-1.5-30B <span class="eff eff-xhigh">XHigh (Default)</span></h3>
+            <h3><span class="dot" style="background:#2dd4bf"></span>Muse-Glimmer-1.5-30B <span class="hw hw-3090">3090</span> <span class="eff eff-xhigh">XHigh (Default)</span></h3>
             <div class="meta">
-              <strong>168.55s</strong> total (🧠 0.0s think · 💻 168.6s code) ·
-              <strong>115.9 t/s</strong> · 19,467 tok · 533 lines
+              <strong>135.99s</strong> total (🧠 0.0s think · 💻 136.0s code) ·
+              <strong>111.5 t/s</strong> · 15,082 tok · 459 lines · DFlash
             </div>
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_muse_glimmer_1_5_30b_xhigh.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_muse_glimmer_1_5_30b_xhigh.html" data-title="Muse-Glimmer-1.5-30B (XHigh (Default)) — RTX 3090">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_muse_glimmer_1_5_30b_xhigh.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="high">
+      <div class="arena-card" data-hw="3090" data-effort="high">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#2dd4bf"></span>Muse-Glimmer-1.5-30B <span class="eff eff-high">High</span></h3>
+            <h3><span class="dot" style="background:#2dd4bf"></span>Muse-Glimmer-1.5-30B <span class="hw hw-3090">3090</span> <span class="eff eff-high">High</span></h3>
             <div class="meta">
-              <strong>137.02s</strong> total (🧠 0.0s think · 💻 137.0s code) ·
-              <strong>124.2 t/s</strong> · 16,971 tok · 484 lines
+              <strong>135.28s</strong> total (🧠 0.0s think · 💻 135.3s code) ·
+              <strong>118.3 t/s</strong> · 15,957 tok · 515 lines · DFlash
             </div>
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_muse_glimmer_1_5_30b_high.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_muse_glimmer_1_5_30b_high.html" data-title="Muse-Glimmer-1.5-30B (High) — RTX 3090">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_muse_glimmer_1_5_30b_high.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="medium">
+      <div class="arena-card" data-hw="3090" data-effort="medium">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#2dd4bf"></span>Muse-Glimmer-1.5-30B <span class="eff eff-medium">Medium</span></h3>
+            <h3><span class="dot" style="background:#2dd4bf"></span>Muse-Glimmer-1.5-30B <span class="hw hw-3090">3090</span> <span class="eff eff-medium">Medium</span></h3>
             <div class="meta">
-              <strong>53.07s</strong> total (🧠 0.0s think · 💻 53.1s code) ·
-              <strong>157.3 t/s</strong> · 8,283 tok · 434 lines
+              <strong>57.97s</strong> total (🧠 0.0s think · 💻 58.0s code) ·
+              <strong>136.8 t/s</strong> · 7,881 tok · 447 lines · DFlash
             </div>
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_muse_glimmer_1_5_30b_medium.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_muse_glimmer_1_5_30b_medium.html" data-title="Muse-Glimmer-1.5-30B (Medium) — RTX 3090">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_muse_glimmer_1_5_30b_medium.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="low">
+      <div class="arena-card" data-hw="3090" data-effort="low">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#2dd4bf"></span>Muse-Glimmer-1.5-30B <span class="eff eff-low">Low</span></h3>
+            <h3><span class="dot" style="background:#2dd4bf"></span>Muse-Glimmer-1.5-30B <span class="hw hw-3090">3090</span> <span class="eff eff-low">Low</span></h3>
             <div class="meta">
-              <strong>40.18s</strong> total (🧠 0.0s think · 💻 40.2s code) ·
-              <strong>187.6 t/s</strong> · 7,475 tok · 508 lines
+              <strong>51.50s</strong> total (🧠 0.0s think · 💻 51.5s code) ·
+              <strong>148.4 t/s</strong> · 7,596 tok · 470 lines · DFlash
             </div>
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_muse_glimmer_1_5_30b_low.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_muse_glimmer_1_5_30b_low.html" data-title="Muse-Glimmer-1.5-30B (Low) — RTX 3090">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_muse_glimmer_1_5_30b_low.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>      
-      <div class="arena-card" data-effort="xhigh">
+      <div class="arena-card" data-hw="5090" data-effort="xhigh">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#a78bfa"></span>Qwen4-35B-A3B UD-Q6_K_XL <span class="eff eff-xhigh">XHigh</span></h3>
+            <h3><span class="dot" style="background:#a78bfa"></span>Qwen4-35B-A3B UD-Q6_K_XL <span class="hw hw-5090">5090</span> <span class="eff eff-xhigh">XHigh</span></h3>
             <div class="meta">
               <strong>47.33s</strong> total (🧠 29.7s think · 💻 17.6s code) ·
               <strong>189.0 t/s</strong> · 8,855 tok · 369 lines
@@ -217,15 +242,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q6_k_xl_xhigh.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q6_k_xl_xhigh.html" data-title="horse_qwen4_q6_k_xl_xhigh.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q6_k_xl_xhigh.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="high">
+      <div class="arena-card" data-hw="5090" data-effort="high">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#a78bfa"></span>Qwen4-35B-A3B UD-Q6_K_XL <span class="eff eff-high">High (Default)</span></h3>
+            <h3><span class="dot" style="background:#a78bfa"></span>Qwen4-35B-A3B UD-Q6_K_XL <span class="hw hw-5090">5090</span> <span class="eff eff-high">High (Default)</span></h3>
             <div class="meta">
               <strong>36.33s</strong> total (🧠 21.8s think · 💻 14.5s code) ·
               <strong>206.7 t/s</strong> · 7,449 tok · 344 lines
@@ -233,15 +258,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q6_k_xl_high.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q6_k_xl_high.html" data-title="horse_qwen4_q6_k_xl_high.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q6_k_xl_high.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="low">
+      <div class="arena-card" data-hw="5090" data-effort="low">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#a78bfa"></span>Qwen4-35B-A3B UD-Q6_K_XL <span class="eff eff-low">Low</span></h3>
+            <h3><span class="dot" style="background:#a78bfa"></span>Qwen4-35B-A3B UD-Q6_K_XL <span class="hw hw-5090">5090</span> <span class="eff eff-low">Low</span></h3>
             <div class="meta">
               <strong>18.97s</strong> total (🧠 6.3s think · 💻 12.7s code) ·
               <strong>220.3 t/s</strong> · 4,146 tok · 276 lines
@@ -249,15 +274,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q6_k_xl_low.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q6_k_xl_low.html" data-title="horse_qwen4_q6_k_xl_low.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q6_k_xl_low.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="off">
+      <div class="arena-card" data-hw="5090" data-effort="off">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#a78bfa"></span>Qwen4-35B-A3B UD-Q6_K_XL <span class="eff eff-off">Off (Non-Thinking)</span></h3>
+            <h3><span class="dot" style="background:#a78bfa"></span>Qwen4-35B-A3B UD-Q6_K_XL <span class="hw hw-5090">5090</span> <span class="eff eff-off">Off (Non-Thinking)</span></h3>
             <div class="meta">
               <strong>16.65s</strong> total (🧠 0.0s think · 💻 16.6s code) ·
               <strong>212.3 t/s</strong> · 3,500 tok · 335 lines
@@ -265,15 +290,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q6_k_xl_off.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q6_k_xl_off.html" data-title="horse_qwen4_q6_k_xl_off.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q6_k_xl_off.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="xhigh">
+      <div class="arena-card" data-hw="5090" data-effort="xhigh">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#818cf8"></span>Qwen4-35B-A3B UD-Q5_K_XL <span class="eff eff-xhigh">XHigh</span></h3>
+            <h3><span class="dot" style="background:#818cf8"></span>Qwen4-35B-A3B UD-Q5_K_XL <span class="hw hw-5090">5090</span> <span class="eff eff-xhigh">XHigh</span></h3>
             <div class="meta">
               <strong>80.79s</strong> total (🧠 66.2s think · 💻 14.6s code) ·
               <strong>187.8 t/s</strong> · 15,087 tok · 278 lines
@@ -281,15 +306,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q5_k_xl_xhigh.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q5_k_xl_xhigh.html" data-title="horse_qwen4_q5_k_xl_xhigh.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q5_k_xl_xhigh.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="high">
+      <div class="arena-card" data-hw="5090" data-effort="high">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#818cf8"></span>Qwen4-35B-A3B UD-Q5_K_XL <span class="eff eff-high">High (Default)</span></h3>
+            <h3><span class="dot" style="background:#818cf8"></span>Qwen4-35B-A3B UD-Q5_K_XL <span class="hw hw-5090">5090</span> <span class="eff eff-high">High (Default)</span></h3>
             <div class="meta">
               <strong>35.61s</strong> total (🧠 19.1s think · 💻 16.5s code) ·
               <strong>198.8 t/s</strong> · 7,017 tok · 375 lines
@@ -297,15 +322,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q5_k_xl.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q5_k_xl.html" data-title="horse_qwen4_q5_k_xl.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q5_k_xl.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="low">
+      <div class="arena-card" data-hw="5090" data-effort="low">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#818cf8"></span>Qwen4-35B-A3B UD-Q5_K_XL <span class="eff eff-low">Low</span></h3>
+            <h3><span class="dot" style="background:#818cf8"></span>Qwen4-35B-A3B UD-Q5_K_XL <span class="hw hw-5090">5090</span> <span class="eff eff-low">Low</span></h3>
             <div class="meta">
               <strong>17.76s</strong> total (🧠 5.7s think · 💻 12.1s code) ·
               <strong>219.1 t/s</strong> · 3,802 tok · 278 lines
@@ -313,15 +338,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q5_k_xl_low.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q5_k_xl_low.html" data-title="horse_qwen4_q5_k_xl_low.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q5_k_xl_low.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="off">
+      <div class="arena-card" data-hw="5090" data-effort="off">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#818cf8"></span>Qwen4-35B-A3B UD-Q5_K_XL <span class="eff eff-off">Off (Non-Thinking)</span></h3>
+            <h3><span class="dot" style="background:#818cf8"></span>Qwen4-35B-A3B UD-Q5_K_XL <span class="hw hw-5090">5090</span> <span class="eff eff-off">Off (Non-Thinking)</span></h3>
             <div class="meta">
               <strong>21.29s</strong> total (🧠 0.0s think · 💻 21.3s code) ·
               <strong>226.1 t/s</strong> · 4,778 tok · 399 lines
@@ -329,15 +354,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q5_k_xl_off.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q5_k_xl_off.html" data-title="horse_qwen4_q5_k_xl_off.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q5_k_xl_off.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="xhigh">
+      <div class="arena-card" data-hw="5090" data-effort="xhigh">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#38bdf8"></span>Qwen4-35B-A3B UD-Q4_K_S <span class="eff eff-xhigh">XHigh</span></h3>
+            <h3><span class="dot" style="background:#38bdf8"></span>Qwen4-35B-A3B UD-Q4_K_S <span class="hw hw-5090">5090</span> <span class="eff eff-xhigh">XHigh</span></h3>
             <div class="meta">
               <strong>59.09s</strong> total (🧠 42.5s think · 💻 16.6s code) ·
               <strong>200.7 t/s</strong> · 11,779 tok · 375 lines
@@ -345,15 +370,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q4_k_s_xhigh.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q4_k_s_xhigh.html" data-title="horse_qwen4_q4_k_s_xhigh.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q4_k_s_xhigh.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="high">
+      <div class="arena-card" data-hw="5090" data-effort="high">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#38bdf8"></span>Qwen4-35B-A3B UD-Q4_K_S <span class="eff eff-high">High (Default)</span></h3>
+            <h3><span class="dot" style="background:#38bdf8"></span>Qwen4-35B-A3B UD-Q4_K_S <span class="hw hw-5090">5090</span> <span class="eff eff-high">High (Default)</span></h3>
             <div class="meta">
               <strong>40.36s</strong> total (🧠 26.6s think · 💻 13.8s code) ·
               <strong>202.6 t/s</strong> · 8,082 tok · 294 lines
@@ -361,15 +386,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q4_k_s.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q4_k_s.html" data-title="horse_qwen4_q4_k_s.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q4_k_s.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="low">
+      <div class="arena-card" data-hw="5090" data-effort="low">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#38bdf8"></span>Qwen4-35B-A3B UD-Q4_K_S <span class="eff eff-low">Low</span></h3>
+            <h3><span class="dot" style="background:#38bdf8"></span>Qwen4-35B-A3B UD-Q4_K_S <span class="hw hw-5090">5090</span> <span class="eff eff-low">Low</span></h3>
             <div class="meta">
               <strong>16.55s</strong> total (🧠 5.0s think · 💻 11.6s code) ·
               <strong>227.2 t/s</strong> · 3,641 tok · 290 lines
@@ -377,15 +402,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q4_k_s_low.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q4_k_s_low.html" data-title="horse_qwen4_q4_k_s_low.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q4_k_s_low.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="off">
+      <div class="arena-card" data-hw="5090" data-effort="off">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#38bdf8"></span>Qwen4-35B-A3B UD-Q4_K_S <span class="eff eff-off">Off (Non-Thinking)</span></h3>
+            <h3><span class="dot" style="background:#38bdf8"></span>Qwen4-35B-A3B UD-Q4_K_S <span class="hw hw-5090">5090</span> <span class="eff eff-off">Off (Non-Thinking)</span></h3>
             <div class="meta">
               <strong>22.17s</strong> total (🧠 0.0s think · 💻 22.2s code) ·
               <strong>216.8 t/s</strong> · 4,770 tok · 437 lines
@@ -393,15 +418,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen4_q4_k_s_off.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen4_q4_k_s_off.html" data-title="horse_qwen4_q4_k_s_off.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen4_q4_k_s_off.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="xhigh">
+      <div class="arena-card" data-hw="5090" data-effort="xhigh">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="eff eff-xhigh">XHigh</span></h3>
+            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="hw hw-5090">5090</span> <span class="eff eff-xhigh">XHigh</span></h3>
             <div class="meta">
               <strong>241.44s</strong> total (🧠 241.2s think · 💻 0.2s code) ·
               <strong>101.9 t/s</strong> · 24,576 tok · 0 lines
@@ -409,15 +434,15 @@
           </div>
           <div class="actions">
             <span class='pill warn'>❌ Over-thought</span>
-            <a class="btn" href="horse_qwen38_q6_k_m_xhigh.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn disabled" type="button" title="Model hit token limit and generated 0 bytes" disabled>No Page</button>
           </div>
         </div>
         <iframe src="horse_qwen38_q6_k_m_xhigh.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="high">
+      <div class="arena-card" data-hw="5090" data-effort="high">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="eff eff-high">High (Default)</span></h3>
+            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="hw hw-5090">5090</span> <span class="eff eff-high">High (Default)</span></h3>
             <div class="meta">
               <strong>241.86s</strong> total (🧠 241.7s think · 💻 0.2s code) ·
               <strong>101.7 t/s</strong> · 24,576 tok · 0 lines
@@ -425,15 +450,15 @@
           </div>
           <div class="actions">
             <span class='pill warn'>❌ Over-thought</span>
-            <a class="btn" href="horse_qwen38_q6_k_m_high.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn disabled" type="button" title="Model hit token limit and generated 0 bytes" disabled>No Page</button>
           </div>
         </div>
         <iframe src="horse_qwen38_q6_k_m_high.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="medium">
+      <div class="arena-card" data-hw="5090" data-effort="medium">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="eff eff-medium">Medium</span></h3>
+            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="hw hw-5090">5090</span> <span class="eff eff-medium">Medium</span></h3>
             <div class="meta">
               <strong>89.48s</strong> total (🧠 66.6s think · 💻 22.9s code) ·
               <strong>119.4 t/s</strong> · 10,665 tok · 296 lines
@@ -441,15 +466,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen38_q6_k_m_medium.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen38_q6_k_m_medium.html" data-title="horse_qwen38_q6_k_m_medium.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen38_q6_k_m_medium.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="low">
+      <div class="arena-card" data-hw="5090" data-effort="low">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="eff eff-low">Low</span></h3>
+            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="hw hw-5090">5090</span> <span class="eff eff-low">Low</span></h3>
             <div class="meta">
               <strong>42.02s</strong> total (🧠 15.1s think · 💻 26.9s code) ·
               <strong>151.4 t/s</strong> · 6,316 tok · 456 lines
@@ -457,15 +482,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen38_q6_k_m_low.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen38_q6_k_m_low.html" data-title="horse_qwen38_q6_k_m_low.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen38_q6_k_m_low.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="off">
+      <div class="arena-card" data-hw="5090" data-effort="off">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="eff eff-off">Off (Non-Thinking)</span></h3>
+            <h3><span class="dot" style="background:#f472b6"></span>Qwen3.8-27B UD-Q6_K_M <span class="hw hw-5090">5090</span> <span class="eff eff-off">Off (Non-Thinking)</span></h3>
             <div class="meta">
               <strong>52.41s</strong> total (🧠 0.0s think · 💻 52.4s code) ·
               <strong>149.2 t/s</strong> · 7,785 tok · 486 lines
@@ -473,15 +498,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen38_q6_k_m_off.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen38_q6_k_m_off.html" data-title="horse_qwen38_q6_k_m_off.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen38_q6_k_m_off.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="high">
+      <div class="arena-card" data-hw="5090" data-effort="high">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#34d399"></span>Qwen3.6-35B-A3B UD-Q5_K_S <span class="eff eff-high">High (Default)</span></h3>
+            <h3><span class="dot" style="background:#34d399"></span>Qwen3.6-35B-A3B UD-Q5_K_S <span class="hw hw-5090">5090</span> <span class="eff eff-high">High (Default)</span></h3>
             <div class="meta">
               <strong>26.92s</strong> total (🧠 8.2s think · 💻 18.7s code) ·
               <strong>358.3 t/s</strong> · 9,487 tok · 751 lines
@@ -489,15 +514,15 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen36_q5_k_s.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen36_q5_k_s.html" data-title="horse_qwen36_q5_k_s.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen36_q5_k_s.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
       </div>
-      <div class="arena-card" data-effort="off">
+      <div class="arena-card" data-hw="5090" data-effort="off">
         <div class="card-top">
           <div>
-            <h3><span class="dot" style="background:#34d399"></span>Qwen3.6-35B-A3B UD-Q5_K_S <span class="eff eff-off">Off (Non-Thinking)</span></h3>
+            <h3><span class="dot" style="background:#34d399"></span>Qwen3.6-35B-A3B UD-Q5_K_S <span class="hw hw-5090">5090</span> <span class="eff eff-off">Off (Non-Thinking)</span></h3>
             <div class="meta">
               <strong>30.87s</strong> total (🧠 0.0s think · 💻 30.9s code) ·
               <strong>364.5 t/s</strong> · 11,104 tok · 470 lines
@@ -505,7 +530,7 @@
           </div>
           <div class="actions">
             <span class='pill ok'>✅ Valid</span>
-            <a class="btn" href="horse_qwen36_q5_k_s_off.html" target="_blank">Fullscreen ↗</a>
+            <button class="btn fs-btn" type="button" data-src="horse_qwen36_q5_k_s_off.html" data-title="horse_qwen36_q5_k_s_off.html">Fullscreen ⛶</button>
           </div>
         </div>
         <iframe src="horse_qwen36_q5_k_s_off.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
@@ -514,19 +539,19 @@
 
     <div class="charts">
       <div class="card">
-        <h2>Time Breakdown: Reasoning vs. Code Generation (seconds)</h2>
+        <h2>Time Breakdown: Reasoning vs. Code Gen (s) — Qwen3.8 Q6_K_M Excluded</h2>
         <div class="desc">Stacked wall time showing how much time each model spent thinking vs. emitting HTML/Three.js code.</div>
         <div class="chart-wrap"><canvas id="timeChart"></canvas></div>
       </div>
       <div class="card">
-        <h2>Decode Speed Across Models &amp; Effort Levels (tok/s)</h2>
-        <div class="desc">Built-in MTP speculative decoding active on all 7 models (llama.cpp + 3090 Strata MTP-only 128K + Muse-Glimmer-1.5-30B).</div>
+        <h2>Decode Speed (tok/s) — Qwen3.8 Q6_K_M Excluded</h2>
+        <div class="desc">Qwen3.8-27B UD-Q6_K_M excluded from charts for clarity (all 5 rows remain in the table below). Labels show [5090] vs [3090].</div>
         <div class="chart-wrap"><canvas id="tgChart"></canvas></div>
       </div>
     </div>
 
     <div class="card">
-      <h2>Complete 27-Run Multi-Effort Statistics Table</h2>
+      <h2>Complete 27-Run Multi-Effort Statistics Table (incl. Qwen3.8 Q6_K_M)</h2>
       <div class="desc">Prompt: Low-poly 3D galloping horse in a single self-contained Three.js HTML file (<code>max_tokens=16384</code>, <code>seed=42</code>).</div>
       <table>
         <thead>
@@ -543,36 +568,89 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><span class='dot' style='background:#f59e0b'></span>Qwen4-35B-A3B Strata-IQ3_S</td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>24.79s</strong></td><td>7.1s (28.6%)</td><td>17.7s</td><td><strong>284.8 t/s</strong></td><td>6,818</td><td>398</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f59e0b'></span>Qwen4-35B-A3B Strata-IQ3_S</td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>30.72s</strong></td><td>15.3s (49.8%)</td><td>15.4s</td><td><strong>270.3 t/s</strong></td><td>8,221</td><td>331</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f59e0b'></span>Qwen4-35B-A3B Strata-IQ3_S</td><td><span class='eff eff-low'>Low</span></td><td><strong>15.20s</strong></td><td>3.3s (21.7%)</td><td>11.9s</td><td><strong>284.6 t/s</strong></td><td>4,252</td><td>294</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f59e0b'></span>Qwen4-35B-A3B Strata-IQ3_S</td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>14.48s</strong></td><td>0.0s (0.0%)</td><td>14.5s</td><td><strong>293.9 t/s</strong></td><td>4,184</td><td>412</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#2dd4bf'></span>Muse-Glimmer-1.5-30B</td><td><span class='eff eff-xhigh'>XHigh (Default)</span></td><td><strong>168.55s</strong></td><td>0.0s (0.0%)</td><td>168.6s</td><td><strong>115.9 t/s</strong></td><td>19,467</td><td>533</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#2dd4bf'></span>Muse-Glimmer-1.5-30B</td><td><span class='eff eff-high'>High</span></td><td><strong>137.02s</strong></td><td>0.0s (0.0%)</td><td>137.0s</td><td><strong>124.2 t/s</strong></td><td>16,971</td><td>484</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#2dd4bf'></span>Muse-Glimmer-1.5-30B</td><td><span class='eff eff-medium'>Medium</span></td><td><strong>53.07s</strong></td><td>0.0s (0.0%)</td><td>53.1s</td><td><strong>157.3 t/s</strong></td><td>8,283</td><td>434</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#2dd4bf'></span>Muse-Glimmer-1.5-30B</td><td><span class='eff eff-low'>Low</span></td><td><strong>40.18s</strong></td><td>0.0s (0.0%)</td><td>40.2s</td><td><strong>187.6 t/s</strong></td><td>7,475</td><td>508</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL</td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>47.33s</strong></td><td>29.7s (63.5%)</td><td>17.6s</td><td><strong>189.0 t/s</strong></td><td>8,855</td><td>369</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL</td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>36.33s</strong></td><td>21.8s (60.4%)</td><td>14.5s</td><td><strong>206.7 t/s</strong></td><td>7,449</td><td>344</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL</td><td><span class='eff eff-low'>Low</span></td><td><strong>18.97s</strong></td><td>6.3s (33.2%)</td><td>12.7s</td><td><strong>220.3 t/s</strong></td><td>4,146</td><td>276</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL</td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>16.65s</strong></td><td>0.0s (0.0%)</td><td>16.6s</td><td><strong>212.3 t/s</strong></td><td>3,500</td><td>335</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL</td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>80.79s</strong></td><td>66.2s (82.3%)</td><td>14.6s</td><td><strong>187.8 t/s</strong></td><td>15,087</td><td>278</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL</td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>35.61s</strong></td><td>19.1s (54.2%)</td><td>16.5s</td><td><strong>198.8 t/s</strong></td><td>7,017</td><td>375</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL</td><td><span class='eff eff-low'>Low</span></td><td><strong>17.76s</strong></td><td>5.7s (32.7%)</td><td>12.1s</td><td><strong>219.1 t/s</strong></td><td>3,802</td><td>278</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL</td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>21.29s</strong></td><td>0.0s (0.0%)</td><td>21.3s</td><td><strong>226.1 t/s</strong></td><td>4,778</td><td>399</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S</td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>59.09s</strong></td><td>42.5s (72.4%)</td><td>16.6s</td><td><strong>200.7 t/s</strong></td><td>11,779</td><td>375</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S</td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>40.36s</strong></td><td>26.6s (66.6%)</td><td>13.8s</td><td><strong>202.6 t/s</strong></td><td>8,082</td><td>294</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S</td><td><span class='eff eff-low'>Low</span></td><td><strong>16.55s</strong></td><td>5.0s (31.1%)</td><td>11.6s</td><td><strong>227.2 t/s</strong></td><td>3,641</td><td>290</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S</td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>22.17s</strong></td><td>0.0s (0.0%)</td><td>22.2s</td><td><strong>216.8 t/s</strong></td><td>4,770</td><td>437</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M</td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>241.44s</strong></td><td>241.2s (100.0%)</td><td>0.2s</td><td><strong>101.9 t/s</strong></td><td>24,576</td><td>0</td><td><span class='pill warn'>❌ Over-thought</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M</td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>241.86s</strong></td><td>241.7s (100.0%)</td><td>0.2s</td><td><strong>101.7 t/s</strong></td><td>24,576</td><td>0</td><td><span class='pill warn'>❌ Over-thought</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M</td><td><span class='eff eff-medium'>Medium</span></td><td><strong>89.48s</strong></td><td>66.6s (74.6%)</td><td>22.9s</td><td><strong>119.4 t/s</strong></td><td>10,665</td><td>296</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M</td><td><span class='eff eff-low'>Low</span></td><td><strong>42.02s</strong></td><td>15.1s (36.1%)</td><td>26.9s</td><td><strong>151.4 t/s</strong></td><td>6,316</td><td>456</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M</td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>52.41s</strong></td><td>0.0s (0.0%)</td><td>52.4s</td><td><strong>149.2 t/s</strong></td><td>7,785</td><td>486</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6-35B-A3B UD-Q5_K_S</td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>26.92s</strong></td><td>8.2s (31.1%)</td><td>18.7s</td><td><strong>358.3 t/s</strong></td><td>9,487</td><td>751</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6-35B-A3B UD-Q5_K_S</td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>30.87s</strong></td><td>0.0s (0.0%)</td><td>30.9s</td><td><strong>364.5 t/s</strong></td><td>11,104</td><td>470</td><td><span class='pill ok'>✅ Valid</span></td></tr>
+          <tr><td><span class='dot' style='background:#f59e0b'></span>Qwen4-35B-A3B Strata-IQ3_S <span class='hw hw-3090'>3090</span></td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>24.79s</strong></td><td>7.1s (28.6%)</td><td>17.7s</td><td><strong>284.8 t/s</strong></td><td>6,818</td><td>398</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f59e0b'></span>Qwen4-35B-A3B Strata-IQ3_S <span class='hw hw-3090'>3090</span></td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>30.72s</strong></td><td>15.3s (49.8%)</td><td>15.4s</td><td><strong>270.3 t/s</strong></td><td>8,221</td><td>331</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f59e0b'></span>Qwen4-35B-A3B Strata-IQ3_S <span class='hw hw-3090'>3090</span></td><td><span class='eff eff-low'>Low</span></td><td><strong>15.20s</strong></td><td>3.3s (21.7%)</td><td>11.9s</td><td><strong>284.6 t/s</strong></td><td>4,252</td><td>294</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f59e0b'></span>Qwen4-35B-A3B Strata-IQ3_S <span class='hw hw-3090'>3090</span></td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>14.48s</strong></td><td>0.0s (0.0%)</td><td>14.5s</td><td><strong>293.9 t/s</strong></td><td>4,184</td><td>412</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#2dd4bf'></span>Muse-Glimmer-1.5-30B <span class='hw hw-3090'>3090</span></td><td><span class='eff eff-xhigh'>XHigh (Default)</span></td><td><strong>135.99s</strong></td><td>0.0s (0.0%)</td><td>136.0s</td><td><strong>111.5 t/s</strong></td><td>15,082</td><td>459</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#2dd4bf'></span>Muse-Glimmer-1.5-30B <span class='hw hw-3090'>3090</span></td><td><span class='eff eff-high'>High</span></td><td><strong>135.28s</strong></td><td>0.0s (0.0%)</td><td>135.3s</td><td><strong>118.3 t/s</strong></td><td>15,957</td><td>515</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#2dd4bf'></span>Muse-Glimmer-1.5-30B <span class='hw hw-3090'>3090</span></td><td><span class='eff eff-medium'>Medium</span></td><td><strong>57.97s</strong></td><td>0.0s (0.0%)</td><td>58.0s</td><td><strong>136.8 t/s</strong></td><td>7,881</td><td>447</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#2dd4bf'></span>Muse-Glimmer-1.5-30B <span class='hw hw-3090'>3090</span></td><td><span class='eff eff-low'>Low</span></td><td><strong>51.50s</strong></td><td>0.0s (0.0%)</td><td>51.5s</td><td><strong>148.4 t/s</strong></td><td>7,596</td><td>470</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>47.33s</strong></td><td>29.7s (63.5%)</td><td>17.6s</td><td><strong>189.0 t/s</strong></td><td>8,855</td><td>369</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>36.33s</strong></td><td>21.8s (60.4%)</td><td>14.5s</td><td><strong>206.7 t/s</strong></td><td>7,449</td><td>344</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-low'>Low</span></td><td><strong>18.97s</strong></td><td>6.3s (33.2%)</td><td>12.7s</td><td><strong>220.3 t/s</strong></td><td>4,146</td><td>276</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#a78bfa'></span>Qwen4-35B-A3B UD-Q6_K_XL <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>16.65s</strong></td><td>0.0s (0.0%)</td><td>16.6s</td><td><strong>212.3 t/s</strong></td><td>3,500</td><td>335</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>80.79s</strong></td><td>66.2s (82.3%)</td><td>14.6s</td><td><strong>187.8 t/s</strong></td><td>15,087</td><td>278</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>35.61s</strong></td><td>19.1s (54.2%)</td><td>16.5s</td><td><strong>198.8 t/s</strong></td><td>7,017</td><td>375</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-low'>Low</span></td><td><strong>17.76s</strong></td><td>5.7s (32.7%)</td><td>12.1s</td><td><strong>219.1 t/s</strong></td><td>3,802</td><td>278</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#818cf8'></span>Qwen4-35B-A3B UD-Q5_K_XL <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>21.29s</strong></td><td>0.0s (0.0%)</td><td>21.3s</td><td><strong>226.1 t/s</strong></td><td>4,778</td><td>399</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>59.09s</strong></td><td>42.5s (72.4%)</td><td>16.6s</td><td><strong>200.7 t/s</strong></td><td>11,779</td><td>375</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>40.36s</strong></td><td>26.6s (66.6%)</td><td>13.8s</td><td><strong>202.6 t/s</strong></td><td>8,082</td><td>294</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-low'>Low</span></td><td><strong>16.55s</strong></td><td>5.0s (31.1%)</td><td>11.6s</td><td><strong>227.2 t/s</strong></td><td>3,641</td><td>290</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#38bdf8'></span>Qwen4-35B-A3B UD-Q4_K_S <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>22.17s</strong></td><td>0.0s (0.0%)</td><td>22.2s</td><td><strong>216.8 t/s</strong></td><td>4,770</td><td>437</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-xhigh'>XHigh</span></td><td><strong>241.44s</strong></td><td>241.2s (100.0%)</td><td>0.2s</td><td><strong>101.9 t/s</strong></td><td>24,576</td><td>0</td><td><span class='pill warn'>❌ Over-thought</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>241.86s</strong></td><td>241.7s (100.0%)</td><td>0.2s</td><td><strong>101.7 t/s</strong></td><td>24,576</td><td>0</td><td><span class='pill warn'>❌ Over-thought</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-medium'>Medium</span></td><td><strong>89.48s</strong></td><td>66.6s (74.6%)</td><td>22.9s</td><td><strong>119.4 t/s</strong></td><td>10,665</td><td>296</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-low'>Low</span></td><td><strong>42.02s</strong></td><td>15.1s (36.1%)</td><td>26.9s</td><td><strong>151.4 t/s</strong></td><td>6,316</td><td>456</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#f472b6'></span>Qwen3.8-27B UD-Q6_K_M <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>52.41s</strong></td><td>0.0s (0.0%)</td><td>52.4s</td><td><strong>149.2 t/s</strong></td><td>7,785</td><td>486</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6-35B-A3B UD-Q5_K_S <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-high'>High (Default)</span></td><td><strong>26.92s</strong></td><td>8.2s (31.1%)</td><td>18.7s</td><td><strong>358.3 t/s</strong></td><td>9,487</td><td>751</td><td><span class='pill ok'>✅ Valid</span></td></tr><tr><td><span class='dot' style='background:#34d399'></span>Qwen3.6-35B-A3B UD-Q5_K_S <span class='hw hw-5090'>5090</span></td><td><span class='eff eff-off'>Off (Non-Thinking)</span></td><td><strong>30.87s</strong></td><td>0.0s (0.0%)</td><td>30.9s</td><td><strong>364.5 t/s</strong></td><td>11,104</td><td>470</td><td><span class='pill ok'>✅ Valid</span></td></tr>
         </tbody>
       </table>
     </div>
 
-    <div class="footer">Built with <strong>Three.js</strong> + <strong>Chart.js v4.4.7</strong> · NVIDIA RTX 5090 (32 GB) + AMD Ryzen 7 7700</div>
+    <div class="footer">Built with <strong>Three.js</strong> + <strong>Chart.js v4.4.7</strong> · RTX 5090 32 GB (Ryzen 7 7700, 64 GB, llama.cpp b12973) + RTX 3090 24 GB (64 GB, Strata 0.1.77 & llama-server b13494)</div>
+  </div>
+
+  <div class="fs-modal" id="fsModal" role="dialog" aria-modal="true">
+    <div class="fs-bar">
+      <div class="fs-title" id="fsTitle">Preview</div>
+      <div class="fs-actions">
+        <a class="btn" id="fsOpenTab" href="#" target="_blank" rel="noopener">Open in New Tab ↗</a>
+        <button class="btn" id="fsNative" type="button">True Fullscreen ⛶</button>
+        <button class="btn" id="fsClose" type="button">Close ✕</button>
+      </div>
+    </div>
+    <iframe id="fsFrame" sandbox="allow-scripts allow-same-origin"></iframe>
   </div>
   <script>
-    document.querySelectorAll('.fbtn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const f = btn.dataset.filter;
-        document.querySelectorAll('.arena-card').forEach(c => {
-          c.classList.toggle('hidden', f !== 'all' && c.dataset.effort !== f);
-        });
+    let activeEffort = 'all', activeHw = 'all';
+    function applyFilters() {
+      document.querySelectorAll('.arena-card').forEach(c => {
+        const okE = activeEffort === 'all' || c.dataset.effort === activeEffort;
+        const okH = activeHw === 'all' || c.dataset.hw === activeHw;
+        c.classList.toggle('hidden', !(okE && okH));
       });
+    }
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeEffort = btn.dataset.filter;
+        applyFilters();
+      });
+    });
+    document.querySelectorAll('#hwFilters [data-hw]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#hwFilters [data-hw]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeHw = btn.dataset.hw;
+        applyFilters();
+      });
+    });
+
+    const fsModal = document.getElementById('fsModal');
+    const fsFrame = document.getElementById('fsFrame');
+    const fsTitle = document.getElementById('fsTitle');
+    const fsOpenTab = document.getElementById('fsOpenTab');
+    document.querySelectorAll('.fs-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const src = btn.dataset.src;
+        fsTitle.textContent = btn.dataset.title || src;
+        fsFrame.src = src;
+        fsOpenTab.href = src;
+        fsModal.classList.add('open');
+      });
+    });
+    document.getElementById('fsClose').addEventListener('click', () => {
+      fsModal.classList.remove('open');
+      fsFrame.src = 'about:blank';
+    });
+    document.getElementById('fsNative').addEventListener('click', () => {
+      if (fsFrame.requestFullscreen) fsFrame.requestFullscreen().catch(() => {});
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && fsModal.classList.contains('open')) {
+        fsModal.classList.remove('open');
+        fsFrame.src = 'about:blank';
+      }
     });
 
     Chart.defaults.color = '#94a3b8';
     Chart.defaults.borderColor = '#1e293b';
-    const labels = ["Q4 Strata-IQ3_S [XHIGH]", "Q4 Strata-IQ3_S [HIGH]", "Q4 Strata-IQ3_S [LOW]", "Q4 Strata-IQ3_S [OFF]", "Muse-Glimmer-1.5-30B [XHIGH]", "Muse-Glimmer-1.5-30B [HIGH]", "Muse-Glimmer-1.5-30B [MEDIUM]", "Muse-Glimmer-1.5-30B [LOW]", "Q4 UD-Q6_K_XL [XHIGH]", "Q4 UD-Q6_K_XL [HIGH]", "Q4 UD-Q6_K_XL [LOW]", "Q4 UD-Q6_K_XL [OFF]", "Q4 UD-Q5_K_XL [XHIGH]", "Q4 UD-Q5_K_XL [HIGH]", "Q4 UD-Q5_K_XL [LOW]", "Q4 UD-Q5_K_XL [OFF]", "Q4 UD-Q4_K_S [XHIGH]", "Q4 UD-Q4_K_S [HIGH]", "Q4 UD-Q4_K_S [LOW]", "Q4 UD-Q4_K_S [OFF]", "Q3.8 UD-Q6_K_M [XHIGH]", "Q3.8 UD-Q6_K_M [HIGH]", "Q3.8 UD-Q6_K_M [MEDIUM]", "Q3.8 UD-Q6_K_M [LOW]", "Q3.8 UD-Q6_K_M [OFF]", "Q3.6 UD-Q5_K_S [HIGH]", "Q3.6 UD-Q5_K_S [OFF]"];
+    const labels = ["Q4 Strata [3090] [XHIGH]", "Q4 Strata [3090] [HIGH]", "Q4 Strata [3090] [LOW]", "Q4 Strata [3090] [OFF]", "Muse 1.5 [3090] [XHIGH]", "Muse 1.5 [3090] [HIGH]", "Muse 1.5 [3090] [MEDIUM]", "Muse 1.5 [3090] [LOW]", "Q4 [5090] UD-Q6_K_XL [XHIGH]", "Q4 [5090] UD-Q6_K_XL [HIGH]", "Q4 [5090] UD-Q6_K_XL [LOW]", "Q4 [5090] UD-Q6_K_XL [OFF]", "Q4 [5090] UD-Q5_K_XL [XHIGH]", "Q4 [5090] UD-Q5_K_XL [HIGH]", "Q4 [5090] UD-Q5_K_XL [LOW]", "Q4 [5090] UD-Q5_K_XL [OFF]", "Q4 [5090] UD-Q4_K_S [XHIGH]", "Q4 [5090] UD-Q4_K_S [HIGH]", "Q4 [5090] UD-Q4_K_S [LOW]", "Q4 [5090] UD-Q4_K_S [OFF]", "Q3.6 [5090] UD-Q5_K_S [HIGH]", "Q3.6 [5090] UD-Q5_K_S [OFF]"];
 
     new Chart(document.getElementById('timeChart'), {
       type: 'bar',
       data: {
         labels,
         datasets: [
-          { label: 'Est. Reasoning (s)', data: [7.1, 15.3, 3.3, 0.0, 0.0, 0.0, 0.0, 0.0, 29.7, 21.8, 6.3, 0.0, 66.2, 19.1, 5.7, 0.0, 42.5, 26.6, 5.0, 0.0, 241.2, 241.7, 66.6, 15.1, 0.0, 8.2, 0.0], backgroundColor: '#a78bfa', borderRadius: 4 },
-          { label: 'Est. Code Gen (s)', data: [17.7, 15.4, 11.9, 14.5, 168.6, 137.0, 53.1, 40.2, 17.6, 14.5, 12.7, 16.6, 14.6, 16.5, 12.1, 21.3, 16.6, 13.8, 11.6, 22.2, 0.2, 0.2, 22.9, 26.9, 52.4, 18.7, 30.9], backgroundColor: '#38bdf8', borderRadius: 4 }
+          { label: 'Est. Reasoning (s)', data: [7.1, 15.3, 3.3, 0.0, 0.0, 0.0, 0.0, 0.0, 29.7, 21.8, 6.3, 0.0, 66.2, 19.1, 5.7, 0.0, 42.5, 26.6, 5.0, 0.0, 8.2, 0.0], backgroundColor: '#a78bfa', borderRadius: 4 },
+          { label: 'Est. Code Gen (s)', data: [17.7, 15.4, 11.9, 14.5, 136.0, 135.3, 58.0, 51.5, 17.6, 14.5, 12.7, 16.6, 14.6, 16.5, 12.1, 21.3, 16.6, 13.8, 11.6, 22.2, 18.7, 30.9], backgroundColor: '#38bdf8', borderRadius: 4 }
         ]
       },
       options: {
@@ -583,7 +661,7 @@
 
     new Chart(document.getElementById('tgChart'), {
       type: 'bar',
-      data: { labels, datasets: [{ label: 'Tokens / sec', data: [284.8, 270.3, 284.6, 293.9, 115.9, 124.2, 157.3, 187.6, 189.0, 206.7, 220.3, 212.3, 187.8, 198.8, 219.1, 226.1, 200.7, 202.6, 227.2, 216.8, 101.9, 101.7, 119.4, 151.4, 149.2, 358.3, 364.5], backgroundColor: ["#f59e0b", "#f59e0b", "#f59e0b", "#f59e0b", "#2dd4bf", "#2dd4bf", "#2dd4bf", "#2dd4bf", "#a78bfa", "#a78bfa", "#a78bfa", "#a78bfa", "#818cf8", "#818cf8", "#818cf8", "#818cf8", "#38bdf8", "#38bdf8", "#38bdf8", "#38bdf8", "#f472b6", "#f472b6", "#f472b6", "#f472b6", "#f472b6", "#34d399", "#34d399"], borderRadius: 5 }] },
+      data: { labels, datasets: [{ label: 'Tokens / sec', data: [284.8, 270.3, 284.6, 293.9, 111.5, 118.3, 136.8, 148.4, 189.0, 206.7, 220.3, 212.3, 187.8, 198.8, 219.1, 226.1, 200.7, 202.6, 227.2, 216.8, 358.3, 364.5], backgroundColor: ["#f59e0b", "#f59e0b", "#f59e0b", "#f59e0b", "#2dd4bf", "#2dd4bf", "#2dd4bf", "#2dd4bf", "#a78bfa", "#a78bfa", "#a78bfa", "#a78bfa", "#818cf8", "#818cf8", "#818cf8", "#818cf8", "#38bdf8", "#38bdf8", "#38bdf8", "#38bdf8", "#34d399", "#34d399"], borderRadius: 5 }] },
       options: {
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false } },

@@ -52,12 +52,12 @@
     <div class="grid-2">
       <div class="card">
         <h2>Token Generation (tg128) vs. Context Depth (tok/s)</h2>
-        <div class="desc">Base raw decode speed without MTP speculative decoding (higher is better).</div>
+        <div class="desc">Base raw decode speed without MTP speculative decoding (higher is better). Qwen3.8-27B UD-Q6_K_M excluded from chart (kept in table below).</div>
         <div class="chart-wrap"><canvas id="tgChart"></canvas></div>
       </div>
       <div class="card">
         <h2>Prompt Processing (pp512) vs. Context Depth (tok/s)</h2>
-        <div class="desc">Prefill throughput at 32K, 64K, and 96K (98,304) context depth.</div>
+        <div class="desc">Prefill throughput at 32K, 64K, and 96K (98,304) context depth. Qwen3.8-27B UD-Q6_K_M excluded from chart (kept in table below).</div>
         <div class="chart-wrap"><canvas id="ppChart"></canvas></div>
       </div>
     </div>
@@ -84,8 +84,8 @@
       plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } } },
       scales: { x: { grid: { display: false } }, y: { beginAtZero: true, title: { display: true, text: yTitle } } }
     });
-    new Chart(document.getElementById('tgChart'), { type: 'line', data: { labels, datasets: [{"label": "Qwen4-35B-A3B UD-Q4_K_S", "data": [155.32, 141.16, 129.33], "borderColor": "#38bdf8", "backgroundColor": "#38bdf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen4-35B-A3B UD-Q5_K_XL", "data": [null, null, null], "borderColor": "#818cf8", "backgroundColor": "#818cf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen4-35B-A3B UD-Q6_K_XL", "data": [null, null, null], "borderColor": "#a78bfa", "backgroundColor": "#a78bfa", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.8-27B UD-Q6_K_M", "data": [58.67, 53.54, 49.02], "borderColor": "#f472b6", "backgroundColor": "#f472b6", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.6-35B-A3B UD-Q5_K_S", "data": [231.86, 201.56, 176.22], "borderColor": "#34d399", "backgroundColor": "#34d399", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}] }, options: mkOpts('Decode Tokens / sec (tg128)') });
-    new Chart(document.getElementById('ppChart'), { type: 'line', data: { labels, datasets: [{"label": "Qwen4-35B-A3B UD-Q4_K_S", "data": [4130.03, 4543.72, 4669.16], "borderColor": "#38bdf8", "backgroundColor": "#38bdf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen4-35B-A3B UD-Q5_K_XL", "data": [null, null, null], "borderColor": "#818cf8", "backgroundColor": "#818cf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen4-35B-A3B UD-Q6_K_XL", "data": [null, null, null], "borderColor": "#a78bfa", "backgroundColor": "#a78bfa", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.8-27B UD-Q6_K_M", "data": [2933.17, 2359.13, 1947.71], "borderColor": "#f472b6", "backgroundColor": "#f472b6", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.6-35B-A3B UD-Q5_K_S", "data": [9295.09, 7166.94, 6174.1], "borderColor": "#34d399", "backgroundColor": "#34d399", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}] }, options: mkOpts('Prefill Tokens / sec (pp512)') });
+    new Chart(document.getElementById('tgChart'), { type: 'line', data: { labels, datasets: [{"label": "Qwen4-35B-A3B UD-Q4_K_S", "data": [155.32, 141.16, 129.33], "borderColor": "#38bdf8", "backgroundColor": "#38bdf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.6-35B-A3B UD-Q5_K_S", "data": [231.86, 201.56, 176.22], "borderColor": "#34d399", "backgroundColor": "#34d399", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}] }, options: mkOpts('Decode Tokens / sec (tg128)') });
+    new Chart(document.getElementById('ppChart'), { type: 'line', data: { labels, datasets: [{"label": "Qwen4-35B-A3B UD-Q4_K_S", "data": [4130.03, 4543.72, 4669.16], "borderColor": "#38bdf8", "backgroundColor": "#38bdf8", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}, {"label": "Qwen3.6-35B-A3B UD-Q5_K_S", "data": [9295.09, 7166.94, 6174.1], "borderColor": "#34d399", "backgroundColor": "#34d399", "tension": 0.25, "borderWidth": 2.5, "pointRadius": 5}] }, options: mkOpts('Prefill Tokens / sec (pp512)') });
   </script>
 </body>
 </html>

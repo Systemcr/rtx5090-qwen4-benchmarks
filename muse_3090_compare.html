@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Muse-Glimmer-1.5-30B on RTX 3090 — Tonight's Config Comparison</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#0b0f19; --card:#121826; --border:#1e293b; --text:#f1f5f9; --muted:#94a3b8;
+    --blue:#38bdf8; --green:#34d399; --purple:#a78bfa; --amber:#f59e0b;
+    --pink:#f472b6; --muse:#e879f9; --red:#f87171;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif; padding:22px; line-height:1.45; }
+  .wrap { max-width:1360px; margin:0 auto; display:flex; flex-direction:column; gap:16px; }
+  header h1 { font-size:22px; font-weight:800; display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  header p { color:var(--muted); font-size:13.5px; margin-top:4px; }
+  .hw-badge { font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(232,121,249,0.16); color:#f0abfc; border:1px solid rgba(232,121,249,0.35); }
+  .slicers {
+    position:sticky; top:0; z-index:20;
+    background:rgba(18,24,38,0.96); backdrop-filter:blur(8px);
+    border:1px solid var(--border); border-radius:12px; padding:11px 16px;
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+  }
+  .slicer-group { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .slicer-lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); margin-right:4px; }
+  .chip {
+    background:#0f172a; color:var(--muted); border:1px solid var(--border);
+    padding:4px 11px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; transition:all .12s;
+  }
+  .chip:hover { color:var(--text); border-color:#475569; }
+  .chip.on { background:rgba(232,121,249,0.20); color:#fae8ff; border-color:var(--muse); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .kpi.win { border-color:var(--green); background:linear-gradient(135deg,rgba(52,211,153,0.13),var(--card)); }
+  .kpi.fast { border-color:var(--amber); background:linear-gradient(135deg,rgba(245,158,11,0.11),var(--card)); }
+  .kpi.accent { border-color:var(--muse); background:linear-gradient(135deg,rgba(232,121,249,0.11),var(--card)); }
+  .kpi .lbl { font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; font-weight:700; }
+  .kpi .val { font-size:23px; font-weight:800; margin:5px 0 3px; }
+  .kpi .sub { font-size:12px; color:var(--muted); }
+  .section { display:flex; flex-direction:column; gap:14px; }
+  .section.hidden { display:none; }
+  .sec-hdr { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px solid var(--border); }
+  .sec-hdr h2 { font-size:18px; font-weight:800; }
+  .sec-hdr span { font-size:12.5px; color:var(--muted); }
+  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .card h3 { font-size:14.5px; font-weight:700; margin-bottom:4px; }
+  .card .note { font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .chartbox { position:relative; height:270px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { padding:7px 9px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
+  th { color:var(--muted); font-weight:700; font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; white-space:nowrap; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tr:hover td { background:rgba(255,255,255,0.02); }
+  tr.fail td { color:#fca5a5; }
+  .tablewrap { overflow-x:auto; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; white-space:nowrap; }
+  .pill.g { background:rgba(52,211,153,0.16); color:var(--green); }
+  .pill.o { background:rgba(245,158,11,0.18); color:var(--amber); }
+  .pill.r { background:rgba(248,113,113,0.18); color:var(--red); }
+  .pill.b { background:rgba(56,189,248,0.16); color:var(--blue); }
+  .pill.m { background:rgba(232,121,249,0.18); color:#f0abfc; }
+  .fs-btn {
+    background:rgba(56,189,248,0.14); color:#bae6fd; border:1px solid rgba(56,189,248,0.35);
+    padding:3px 9px; border-radius:6px; font-size:11.5px; font-weight:600; cursor:pointer;
+  }
+  .fs-btn:hover { background:rgba(56,189,248,0.26); }
+  .modal {
+    position:fixed; inset:0; z-index:100; background:rgba(3,7,18,0.92);
+    display:none; flex-direction:column; padding:12px; gap:8px;
+  }
+  .modal.open { display:flex; }
+  .modal-bar {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px 14px;
+  }
+  .modal-bar .title { font-weight:700; font-size:13.5px; }
+  .modal-actions { display:flex; gap:8px; align-items:center; }
+  .modal-btn {
+    background:#0f172a; color:var(--text); border:1px solid var(--border);
+    padding:5px 10px; border-radius:7px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none;
+  }
+  .modal-btn:hover { border-color:#64748b; }
+  .modal-btn.close { background:rgba(248,113,113,0.18); color:#fecaca; border-color:rgba(248,113,113,0.4); }
+  .modal iframe { flex:1; width:100%; border:1px solid var(--border); border-radius:10px; background:#000; }
+  .callout {
+    background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.28); border-radius:10px;
+    padding:11px 14px; font-size:12.5px; color:#d1fae5;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧪 Muse-Glimmer-1.5-30B — 3090 Config vs. 3090 Config <span class="hw-badge">RTX 3090 · 24 GB · llama-server</span></h1>
+    <p>Head-to-head comparison of every configuration tested tonight on <code>Muse-Glimmer-1.5-30B</code> (<code>temp=1.0, top_p=0.95, top_k=64</code>): 5 <b>TradingAgents-Lab</b> configs (M–Q), 3 <b>Horse Frontier 3D</b> sweeps, and 2 <b>Voxel Castle 3D</b> sweeps.</p>
+  </header>
+
+  <div class="slicers">
+    <div class="slicer-group" id="viewSlicer">
+      <span class="slicer-lbl">Section:</span>
+      <button class="chip on" data-view="all">All Suites</button>
+      <button class="chip" data-view="ta">TradingAgents (M–Q)</button>
+      <button class="chip" data-view="horse">Horse 3D (3 Sweeps)</button>
+      <button class="chip" data-view="voxel">Voxel 3D (2 Sweeps)</button>
+    </div>
+    <div class="slicer-group" id="tickerSlicer">
+      <span class="slicer-lbl">TA Ticker:</span>
+      <button class="chip on" data-t="GOOGL">GOOGL</button>
+      <button class="chip on" data-t="ANT">ANT</button>
+      <button class="chip on" data-t="NVDA">NVDA</button>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi win">
+      <div class="lbl">Best Clean TradingAgents Config</div>
+      <div class="val" style="color:var(--green)">Batch Q · b13494</div>
+      <div class="sub">96K q8_0 · 64K max · updated prompt · 3/3 Hold · 0 claims · 46.8 t/s avg</div>
+    </div>
+    <div class="kpi fast">
+      <div class="lbl">Fastest TA Decode (Unstable)</div>
+      <div class="val" style="color:var(--amber)">Batch O · DFlash</div>
+      <div class="sub">77.1 t/s on ANT, 68.8 on GOOGL — but NVDA exited early (exit=1 @ 19 calls)</div>
+    </div>
+    <div class="kpi accent">
+      <div class="lbl">Best Horse 3D Sweep</div>
+      <div class="val" style="color:#f0abfc">32K max (4/4 Valid)</div>
+      <div class="sub">16K capped 3/4 · 32K base hit 115.9–187.6 t/s · DFlash tweak 111.5–148.4 t/s</div>
+    </div>
+    <div class="kpi win">
+      <div class="lbl">Best Voxel Castle 3D Sweep</div>
+      <div class="val" style="color:var(--green)">64K max (4/4 Valid)</div>
+      <div class="sub">32K only passed 1/4 (high) · 64K passed 4/4 syntax check (xhigh: 44,641 tok)</div>
+    </div>
+  </div>
+
+  <!-- TRADINGAGENTS SECTION -->
+  <section class="section" data-sec="ta">
+    <div class="sec-hdr">
+      <h2>1. TradingAgents-Lab Pipeline — 5 Configs (Batches M–Q)</h2>
+      <span>All runs at <code>reasoning_effort=low</code> · <code>Batch O NVDA</code> failed early and is excluded from averages</span>
+    </div>
+
+    <div class="callout">
+      <b>Key takeaway:</b> Quantizing KV cache to <code>q8_0</code> + Q8 vision (<code>N</code>) dropped VRAM to <b>~20.6 GiB</b> and hit <b>3/3 Clean Hold, 0 claims</b>, with a minor ~6% decode dip vs. 128K FP16 (<code>M</code>: 46.2 → <code>N</code>: 43.4 t/s). Raising <code>max_tokens</code> to 64K with the base prompt (<code>P</code>) introduced <b>4 computed delta claims</b>. Updating the system instruction to cite raw filing values + percentages and upgrading to <code>llama-server b13494</code> (<code>Q</code>) restored <b>3/3 Clean Hold, 0 claims</b> and recovered speed to <b>46.8 t/s</b>.
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h3>Avg Decode Speed (tokens/s) — Completed Runs</h3>
+        <div class="note">Batch O shows higher decode t/s on GOOGL/ANT from DFlash tuning, but failed on NVDA.</div>
+        <div class="chartbox"><canvas id="taTpsChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Avg Wall Time (minutes/run) — Completed Runs</h3>
+        <div class="note">Lower is better. Wall time stayed tightly clustered between 7.2m and 7.8m despite decode variance.</div>
+        <div class="chartbox"><canvas id="taWallChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h3>Avg Output Tokens per Run — Completed Runs</h3>
+        <div class="note">Raising max_tokens from 16K to 64K did not cause runaway output inflation (32.5k–34.9k avg).</div>
+        <div class="chartbox"><canvas id="taOutChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Quality: Total Format Retries &amp; Unsupported Claims</h3>
+        <div class="note">Lower is better. Batch Q eliminated all 4 computed-delta claims seen in Batch P.</div>
+        <div class="chartbox"><canvas id="taQualChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Config Summary (Averages Across Selected Tickers)</h3>
+      <div class="tablewrap"><table id="taSumTable"></table></div>
+    </div>
+
+    <div class="card">
+      <h3>All 15 Individual TradingAgents-Lab Runs (Batches M–Q)</h3>
+      <div class="tablewrap"><table id="taRunTable"></table></div>
+    </div>
+  </section>
+
+  <!-- HORSE 3D SECTION -->
+  <section class="section" data-sec="horse">
+    <div class="sec-hdr">
+      <h2>2. Horse Frontier 3D — 3 Config Sweeps</h2>
+      <span>Single self-contained Three.js HTML · Repo embeds the latest <code>32K + DFlash tweak</code> live previews</span>
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h3>Decode Speed (tokens/s) by Effort &amp; Config Sweep</h3>
+        <div class="note"><code>32K max</code> base slightly outpaced <code>32K + DFlash tweak</code> at every effort level on this coding task.</div>
+        <div class="chartbox"><canvas id="horseTpsChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Wall Time (seconds) by Effort &amp; Config Sweep</h3>
+        <div class="note"><code>16K max</code> hit the output cap on 3 of 4 runs (xhigh, high, off) and produced no valid HTML.</div>
+        <div class="chartbox"><canvas id="horseWallChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Horse Frontier 3D — All Sweep Rows</h3>
+      <div class="tablewrap"><table id="horseTable"></table></div>
+    </div>
+  </section>
+
+  <!-- VOXEL 3D SECTION -->
+  <section class="section" data-sec="voxel">
+    <div class="sec-hdr">
+      <h2>3. Voxel Castle 3D — 2 Config Sweeps (32K vs. 64K max_tokens)</h2>
+      <span>All 4 live <code>64K max</code> castles are embedded in the repo and passed <code>node --check</code></span>
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h3>Total Output Tokens Generated (32K Cap vs. 64K Cap)</h3>
+        <div class="note"><code>xhigh</code> needed 44,641 tokens to finish cleanly — explaining why the 32K cap truncated it at 32,768.</div>
+        <div class="chartbox"><canvas id="voxelTokChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Decode Speed (tokens/s) by Effort (32K vs. 64K)</h3>
+        <div class="note">Raising <code>max_tokens</code> to 64K preserved decode speed on xhigh (+11.9%), medium (+5.7%), and low (-0.8%).</div>
+        <div class="chartbox"><canvas id="voxelTpsChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Voxel Castle 3D — All Sweep Rows</h3>
+      <div class="tablewrap"><table id="voxelTable"></table></div>
+    </div>
+  </section>
+</div>
+
+<!-- FULLSCREEN MODAL -->
+<div id="fsModal" class="modal" role="dialog" aria-modal="true" aria-label="3D preview modal">
+  <div class="modal-bar">
+    <span class="title" id="fsTitle">Preview</span>
+    <div class="modal-actions">
+      <button type="button" class="modal-btn" id="fsNativeBtn">True Fullscreen ⛶</button>
+      <a class="modal-btn" id="fsNewTab" href="#" target="_blank" rel="noopener">Open in New Tab ↗</a>
+      <button type="button" class="modal-btn close" id="fsCloseBtn">Close ✕</button>
+    </div>
+  </div>
+  <iframe id="fsFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+</div>
+
+<script>
+const TA_CONFIGS = [
+  { id:'M', label:'M: 128K / 16K max', full:'128K ctx · 16K max · base prompt · llama-server (3090)', color:'#38bdf8' },
+  { id:'N', label:'N: 96K q8 + Q8 vis', full:'96K q8_0 KV + Q8 vision · 16K max · base prompt', color:'#a78bfa' },
+  { id:'O', label:'O: 96K q8 + DFlash', full:'96K q8_0 KV + DFlash tweak · 16K max (NVDA failed)', color:'#f59e0b' },
+  { id:'P', label:'P: 96K q8 / 64K max', full:'96K q8_0 KV · 64K max · base prompt', color:'#f472b6' },
+  { id:'Q', label:'Q: 64K + prompt + b13494 ★', full:'96K q8_0 KV · 64K max · updated prompt · b13494', color:'#34d399' }
+];
+
+const TA_RUNS = [
+  { batch:'M', ticker:'GOOGL', wall_s:455.9, tg_tps:48.0, out:34192, calls:39, tools:28, retries:1, claims:0, rating:'REVIEW', thesis:'Underweight', failed:false },
+  { batch:'M', ticker:'ANT',   wall_s:388.3, tg_tps:52.3, out:31415, calls:39, tools:30, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'M', ticker:'NVDA',  wall_s:454.5, tg_tps:38.2, out:31812, calls:39, tools:31, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+
+  { batch:'N', ticker:'GOOGL', wall_s:450.5, tg_tps:42.4, out:32895, calls:40, tools:30, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'N', ticker:'ANT',   wall_s:464.1, tg_tps:49.0, out:34222, calls:40, tools:25, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'N', ticker:'NVDA',  wall_s:491.8, tg_tps:38.9, out:33659, calls:40, tools:32, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+
+  { batch:'O', ticker:'GOOGL', wall_s:488.6, tg_tps:68.8, out:35441, calls:41, tools:28, retries:1, claims:1, rating:'REVIEW', thesis:'Underweight', failed:false },
+  { batch:'O', ticker:'ANT',   wall_s:411.0, tg_tps:77.1, out:31944, calls:39, tools:30, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'O', ticker:'NVDA',  wall_s:154.1, tg_tps:62.8, out:14458, calls:19, tools:null, retries:0, claims:null, rating:'FAILED', thesis:'exit=1',  failed:true },
+
+  { batch:'P', ticker:'GOOGL', wall_s:471.4, tg_tps:42.5, out:34412, calls:40, tools:29, retries:1, claims:3, rating:'REVIEW', thesis:'Underweight', failed:false },
+  { batch:'P', ticker:'ANT',   wall_s:423.4, tg_tps:49.2, out:31733, calls:40, tools:27, retries:1, claims:0, rating:'REVIEW', thesis:'Underweight', failed:false },
+  { batch:'P', ticker:'NVDA',  wall_s:485.6, tg_tps:39.6, out:32481, calls:40, tools:32, retries:0, claims:1, rating:'REVIEW', thesis:'Underweight', failed:false },
+
+  { batch:'Q', ticker:'GOOGL', wall_s:482.1, tg_tps:47.6, out:36287, calls:40, tools:31, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'Q', ticker:'ANT',   wall_s:442.2, tg_tps:51.9, out:34406, calls:41, tools:28, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'Q', ticker:'NVDA',  wall_s:488.5, tg_tps:40.8, out:33987, calls:41, tools:33, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false }
+];
+
+const HORSE_SWEEPS = [
+  { sweep:'16K max (initial)', color:'#64748b', rows:[
+    { effort:'xhigh',  tps:102.5, tokens:16384, wall:160.46, lines:0,   ok:false, note:'Hit 16K cap', file:null },
+    { effort:'high',   tps:114.0, tokens:16384, wall:144.11, lines:0,   ok:false, note:'Hit 16K cap', file:null },
+    { effort:'low',    tps:190.7, tokens:6658,  wall:35.32,  lines:362, ok:true,  note:'VALID',       file:null },
+    { effort:'off',    tps:121.6, tokens:16384, wall:135.16, lines:0,   ok:false, note:'off unsupported / cap', file:null }
+  ]},
+  { sweep:'32K max (base)', color:'#34d399', rows:[
+    { effort:'xhigh',  tps:115.9, tokens:19467, wall:168.55, lines:533, ok:true, note:'VALID', file:null },
+    { effort:'high',   tps:124.2, tokens:16971, wall:137.02, lines:484, ok:true, note:'VALID', file:null },
+    { effort:'medium', tps:157.3, tokens:8283,  wall:53.07,  lines:434, ok:true, note:'VALID', file:null },
+    { effort:'low',    tps:187.6, tokens:7475,  wall:40.18,  lines:508, ok:true, note:'VALID', file:null }
+  ]},
+  { sweep:'32K max + DFlash tweak ★', color:'#e879f9', rows:[
+    { effort:'xhigh',  tps:111.5, tokens:15082, wall:135.99, lines:459, ok:true, note:'VALID (in repo)', file:'horse_muse_glimmer_1_5_30b_xhigh.html' },
+    { effort:'high',   tps:118.3, tokens:15957, wall:135.28, lines:515, ok:true, note:'VALID (in repo)', file:'horse_muse_glimmer_1_5_30b_high.html' },
+    { effort:'medium', tps:136.8, tokens:7881,  wall:57.97,  lines:447, ok:true, note:'VALID (in repo)', file:'horse_muse_glimmer_1_5_30b_medium.html' },
+    { effort:'low',    tps:148.4, tokens:7596,  wall:51.50,  lines:470, ok:true, note:'VALID (in repo)', file:'horse_muse_glimmer_1_5_30b_low.html' }
+  ]}
+];
+
+const VOXEL_SWEEPS = [
+  { sweep:'32K max', color:'#f59e0b', rows:[
+    { effort:'xhigh',  tps:95.9,  tokens:32768, wall:342.41, lines:0,   ok:false, note:'FAIL: hit 32K cap', file:null },
+    { effort:'high',   tps:106.3, tokens:23483, wall:221.24, lines:529, ok:true,  note:'VALID (rendered)',  file:null },
+    { effort:'medium', tps:123.6, tokens:10361, wall:84.17,  lines:466, ok:false, note:'JS SyntaxError: gateAt:4 (line 206)', file:null },
+    { effort:'low',    tps:163.6, tokens:9661,  wall:59.39,  lines:453, ok:false, note:'Runtime error (stuck on loader)',     file:null }
+  ]},
+  { sweep:'64K max ★', color:'#34d399', rows:[
+    { effort:'xhigh',  tps:107.3, tokens:44641, wall:416.57, lines:787, ok:true, note:'VALID (node --check OK)', file:'voxel_muse_glimmer_1_5_30b_xhigh.html' },
+    { effort:'high',   tps:95.7,  tokens:27593, wall:288.81, lines:528, ok:true, note:'VALID (node --check OK)', file:'voxel_muse_glimmer_1_5_30b_high.html' },
+    { effort:'medium', tps:130.7, tokens:10602, wall:81.41,  lines:367, ok:true, note:'VALID (node --check OK)', file:'voxel_muse_glimmer_1_5_30b_medium.html' },
+    { effort:'low',    tps:162.3, tokens:8564,  wall:53.20,  lines:388, ok:true, note:'VALID (node --check OK)', file:'voxel_muse_glimmer_1_5_30b_low.html' }
+  ]}
+];
+
+const state = { view:'all', tickers: new Set(['GOOGL','ANT','NVDA']) };
+const avg = (a, f) => a.length ? a.reduce((s, r) => s + f(r), 0) / a.length : 0;
+const sum = (a, f) => a.reduce((s, r) => s + (f(r) || 0), 0);
+
+const baseOpts = (yTitle) => ({
+  responsive:true, maintainAspectRatio:false, animation:{ duration:200 },
+  plugins:{ legend:{ labels:{ color:'#cbd5e1', font:{ size:11.5 } } } },
+  scales:{
+    x:{ ticks:{ color:'#94a3b8' }, grid:{ color:'rgba(148,163,184,0.08)' } },
+    y:{ beginAtZero:true, title:{ display:true, text:yTitle, color:'#94a3b8' }, ticks:{ color:'#94a3b8' }, grid:{ color:'rgba(148,163,184,0.1)' } }
+  }
+});
+
+const taTpsChart  = new Chart(document.getElementById('taTpsChart'),  { type:'bar', data:{labels:[],datasets:[]}, options:baseOpts('Decode t/s') });
+const taWallChart = new Chart(document.getElementById('taWallChart'), { type:'bar', data:{labels:[],datasets:[]}, options:baseOpts('Minutes / Run') });
+const taOutChart  = new Chart(document.getElementById('taOutChart'),  { type:'bar', data:{labels:[],datasets:[]}, options:baseOpts('Output Tokens') });
+const taQualChart = new Chart(document.getElementById('taQualChart'), { type:'bar', data:{labels:[],datasets:[]}, options:baseOpts('Count (lower is better)') });
+
+function renderTA() {
+  const rows = TA_RUNS.filter(r => state.tickers.has(r.ticker));
+  const labels = TA_CONFIGS.map(c => c.label);
+  const colors = TA_CONFIGS.map(c => c.color);
+  const okByCfg = TA_CONFIGS.map(c => rows.filter(r => r.batch === c.id && !r.failed));
+
+  taTpsChart.data  = { labels, datasets:[{ label:'Avg Decode t/s', data:okByCfg.map(rs => rs.length ? +avg(rs, r => r.tg_tps).toFixed(1) : null), backgroundColor:colors }] };
+  taWallChart.data = { labels, datasets:[{ label:'Avg Wall (min)', data:okByCfg.map(rs => rs.length ? +avg(rs, r => r.wall_s/60).toFixed(2) : null), backgroundColor:colors }] };
+  taOutChart.data  = { labels, datasets:[{ label:'Avg Output Tokens', data:okByCfg.map(rs => rs.length ? Math.round(avg(rs, r => r.out)) : null), backgroundColor:colors }] };
+  taQualChart.data = {
+    labels,
+    datasets:[
+      { label:'Format Retries', data:okByCfg.map(rs => sum(rs, r => r.retries)), backgroundColor:'#38bdf8' },
+      { label:'Unsupported Claims', data:okByCfg.map(rs => sum(rs, r => r.claims)), backgroundColor:'#f59e0b' }
+    ]
+  };
+  taTpsChart.update(); taWallChart.update(); taOutChart.update(); taQualChart.update();
+
+  document.getElementById('taSumTable').innerHTML =
+    '<thead><tr><th>Batch</th><th>Configuration</th><th class="n">Avg Wall</th><th class="n">Avg Decode</th><th class="n">Avg Out Tok</th><th class="n">Retries</th><th class="n">Claims</th><th class="n">Complete</th><th>Outcome</th></tr></thead><tbody>' +
+    TA_CONFIGS.map((c, i) => {
+      const all = rows.filter(r => r.batch === c.id);
+      const ok = okByCfg[i];
+      const holds = ok.filter(r => r.rating === 'Hold').length;
+      const clm = sum(ok, r => r.claims);
+      const clmPill = clm === 0 ? '<span class="pill g">0</span>' : `<span class="pill o">${clm}</span>`;
+      const outPill = (holds === ok.length && ok.length === all.length) ? `<span class="pill g">${holds}/${all.length} Clean Hold</span>` : (ok.length < all.length ? `<span class="pill r">${ok.length}/${all.length} ok (1 failed)</span>` : `<span class="pill o">${holds}/${all.length} Hold</span>`);
+      return `<tr><td><b>${c.id}</b></td><td>${c.full}</td><td class="n">${ok.length ? (avg(ok, r=>r.wall_s)/60).toFixed(1)+'m' : '—'}</td><td class="n" style="color:${c.color};font-weight:700">${ok.length ? avg(ok, r=>r.tg_tps).toFixed(1)+' t/s' : '—'}</td><td class="n">${ok.length ? Math.round(avg(ok, r=>r.out)).toLocaleString() : '—'}</td><td class="n">${sum(ok, r=>r.retries)}</td><td class="n">${clmPill}</td><td class="n">${ok.length}/${all.length}</td><td>${outPill}</td></tr>`;
+    }).join('') + '</tbody>';
+
+  document.getElementById('taRunTable').innerHTML =
+    '<thead><tr><th>Batch</th><th>Ticker</th><th class="n">Wall</th><th class="n">Decode t/s</th><th class="n">Output Tok</th><th class="n">Calls</th><th class="n">Tools</th><th class="n">Retries</th><th class="n">Claims</th><th>Rating</th><th>Thesis</th></tr></thead><tbody>' +
+    rows.map(r => {
+      const cfg = TA_CONFIGS.find(c => c.id === r.batch);
+      const clmHtml = r.failed ? '—' : (r.claims === 0 ? '<span class="pill g">0</span>' : `<span class="pill o">${r.claims}</span>`);
+      const rHtml = r.failed ? '<span class="pill r">FAILED</span>' : (r.rating === 'Hold' ? '<span class="pill g">Hold</span>' : '<span class="pill o">REVIEW</span>');
+      return `<tr class="${r.failed ? 'fail' : ''}"><td style="color:${cfg.color};font-weight:700">${r.batch}</td><td><b>${r.ticker}</b></td><td class="n">${r.wall_s.toFixed(1)}s</td><td class="n">${r.tg_tps.toFixed(1)}</td><td class="n">${r.out.toLocaleString()}</td><td class="n">${r.calls}</td><td class="n">${r.tools ?? '—'}</td><td class="n">${r.retries}</td><td class="n">${clmHtml}</td><td>${rHtml}</td><td>${r.thesis}</td></tr>`;
+    }).join('') + '</tbody>';
+}
+
+function renderHorse() {
+  const efforts = ['xhigh','high','medium','low','off'];
+  new Chart(document.getElementById('horseTpsChart'), {
+    type:'bar',
+    data:{
+      labels: efforts,
+      datasets: HORSE_SWEEPS.map(s => ({
+        label: s.sweep,
+        backgroundColor: s.color,
+        data: efforts.map(e => { const r = s.rows.find(x => x.effort === e); return r ? r.tps : null; })
+      }))
+    },
+    options: baseOpts('Decode t/s')
+  });
+  new Chart(document.getElementById('horseWallChart'), {
+    type:'bar',
+    data:{
+      labels: efforts,
+      datasets: HORSE_SWEEPS.map(s => ({
+        label: s.sweep,
+        backgroundColor: s.color,
+        data: efforts.map(e => { const r = s.rows.find(x => x.effort === e); return r ? r.wall : null; })
+      }))
+    },
+    options: baseOpts('Wall Time (s)')
+  });
+  document.getElementById('horseTable').innerHTML =
+    '<thead><tr><th>Sweep</th><th>Effort</th><th class="n">Decode t/s</th><th class="n">Tokens</th><th class="n">Wall (s)</th><th class="n">Lines</th><th>Status</th><th>Preview</th></tr></thead><tbody>' +
+    HORSE_SWEEPS.flatMap(s => s.rows.map(r => {
+      const st = r.ok ? `<span class="pill g">${r.note}</span>` : `<span class="pill r">${r.note}</span>`;
+      const btn = r.file ? `<button type="button" class="fs-btn" data-file="${r.file}" data-title="Horse 3D · Muse ${r.effort} (32K + DFlash)">Open 3D ⛶</button>` : '<span style="color:var(--muted)">—</span>';
+      return `<tr class="${r.ok ? '' : 'fail'}"><td style="color:${s.color};font-weight:700">${s.sweep}</td><td><b>${r.effort}</b></td><td class="n">${r.tps.toFixed(1)}</td><td class="n">${r.tokens.toLocaleString()}</td><td class="n">${r.wall.toFixed(2)}</td><td class="n">${r.lines || '—'}</td><td>${st}</td><td>${btn}</td></tr>`;
+    })).join('') + '</tbody>';
+}
+
+function renderVoxel() {
+  const efforts = ['xhigh','high','medium','low'];
+  new Chart(document.getElementById('voxelTokChart'), {
+    type:'bar',
+    data:{
+      labels: efforts,
+      datasets: VOXEL_SWEEPS.map(s => ({
+        label: s.sweep,
+        backgroundColor: s.color,
+        data: efforts.map(e => { const r = s.rows.find(x => x.effort === e); return r ? r.tokens : null; })
+      }))
+    },
+    options: baseOpts('Total Output Tokens')
+  });
+  new Chart(document.getElementById('voxelTpsChart'), {
+    type:'bar',
+    data:{
+      labels: efforts,
+      datasets: VOXEL_SWEEPS.map(s => ({
+        label: s.sweep,
+        backgroundColor: s.color,
+        data: efforts.map(e => { const r = s.rows.find(x => x.effort === e); return r ? r.tps : null; })
+      }))
+    },
+    options: baseOpts('Decode t/s')
+  });
+  document.getElementById('voxelTable').innerHTML =
+    '<thead><tr><th>Sweep</th><th>Effort</th><th class="n">Decode t/s</th><th class="n">Tokens</th><th class="n">Wall (s)</th><th class="n">Lines</th><th>Status</th><th>Preview</th></tr></thead><tbody>' +
+    VOXEL_SWEEPS.flatMap(s => s.rows.map(r => {
+      const st = r.ok ? `<span class="pill g">${r.note}</span>` : `<span class="pill r">${r.note}</span>`;
+      const btn = r.file ? `<button type="button" class="fs-btn" data-file="${r.file}" data-title="Voxel Castle 3D · Muse ${r.effort} (64K max)">Open 3D ⛶</button>` : '<span style="color:var(--muted)">—</span>';
+      return `<tr class="${r.ok ? '' : 'fail'}"><td style="color:${s.color};font-weight:700">${s.sweep}</td><td><b>${r.effort}</b></td><td class="n">${r.tps.toFixed(1)}</td><td class="n">${r.tokens.toLocaleString()}</td><td class="n">${r.wall.toFixed(2)}</td><td class="n">${r.lines || '—'}</td><td>${st}</td><td>${btn}</td></tr>`;
+    })).join('') + '</tbody>';
+}
+
+// Section view slicer
+document.querySelectorAll('#viewSlicer .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.view = btn.dataset.view;
+    document.querySelectorAll('#viewSlicer .chip').forEach(c => c.classList.toggle('on', c === btn));
+    document.querySelectorAll('.section').forEach(sec => {
+      sec.classList.toggle('hidden', state.view !== 'all' && sec.dataset.sec !== state.view);
+    });
+  });
+});
+
+// Ticker slicer
+document.querySelectorAll('#tickerSlicer .chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = btn.dataset.t;
+    if (state.tickers.has(t)) {
+      if (state.tickers.size === 1) return;
+      state.tickers.delete(t);
+    } else {
+      state.tickers.add(t);
+    }
+    document.querySelectorAll('#tickerSlicer .chip').forEach(c => c.classList.toggle('on', state.tickers.has(c.dataset.t)));
+    renderTA();
+  });
+});
+
+// Fullscreen modal preview
+const fsModal = document.getElementById('fsModal');
+const fsFrame = document.getElementById('fsFrame');
+const fsTitle = document.getElementById('fsTitle');
+const fsNewTab = document.getElementById('fsNewTab');
+document.addEventListener('click', e => {
+  const b = e.target.closest('.fs-btn');
+  if (!b) return;
+  const f = b.dataset.file;
+  fsTitle.textContent = b.dataset.title || f;
+  fsFrame.src = f;
+  fsNewTab.href = f;
+  fsModal.classList.add('open');
+});
+function closeModal() {
+  fsModal.classList.remove('open');
+  fsFrame.src = 'about:blank';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+document.getElementById('fsCloseBtn').addEventListener('click', closeModal);
+document.getElementById('fsNativeBtn').addEventListener('click', () => {
+  if (!document.fullscreenElement) fsModal.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && fsModal.classList.contains('open')) closeModal(); });
+
+renderTA();
+renderHorse();
+renderVoxel();
+</script>
+</body>
+</html>

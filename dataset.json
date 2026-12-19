@@ -146,6 +146,21 @@
     "NVDA"
    ],
    "source": "launcher_replica/run_strata_l_googl.py"
+  },
+  "M": {
+   "label": "Muse-Glimmer-1.5-30B (3090 llamacpp, low)",
+   "when": "2026-12-18 19:12-19:34",
+   "context": 131072,
+   "reasoning": "low",
+   "sampling": "Muse 1.5 recommended (temp 1.0, top_p 0.95, top_k 64, 16,384 max)",
+   "output_cap": "16,384 per call",
+   "data": "fresh fetch per run",
+   "tickers": [
+    "GOOGL",
+    "ANT",
+    "NVDA"
+   ],
+   "source": "launcher_replica/run_muse_tradingagents.py"
   }
  },
  "runs": [
@@ -4084,6 +4099,95 @@
    "wall_min": 10.46,
    "outcome": "REVIEW: no portfolio supplied",
    "checker_fixed_at_run": true
+  },
+  {
+   "batch": "M",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "GOOGL",
+   "reasoning": "low",
+   "context": 131072,
+   "wall_s": 455.9,
+   "llm_calls": 39,
+   "tool_calls": 28,
+   "prompt_tokens": 508526,
+   "output_tokens": 34192,
+   "tg_tps": 48.0,
+   "pp_tps": 2978.3,
+   "peak_vram_gib": 0.0,
+   "rating": "REVIEW",
+   "thesis": "Underweight",
+   "causes": [
+    "PORTFOLIO_NOT_PROVIDED"
+   ],
+   "format_retries": 1,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "wall_min": 7.6,
+   "outcome": "REVIEW: no portfolio supplied",
+   "checker_fixed_at_run": true
+  },
+  {
+   "batch": "M",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "ANT",
+   "reasoning": "low",
+   "context": 131072,
+   "wall_s": 388.3,
+   "llm_calls": 39,
+   "tool_calls": 30,
+   "prompt_tokens": 409030,
+   "output_tokens": 31415,
+   "tg_tps": 52.3,
+   "pp_tps": 3516.6,
+   "peak_vram_gib": 0.0,
+   "rating": "Hold",
+   "thesis": "Hold",
+   "causes": [],
+   "format_retries": 0,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "wall_min": 6.47,
+   "outcome": "Rating issued",
+   "checker_fixed_at_run": true
+  },
+  {
+   "batch": "M",
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "quant": "30B",
+   "file_gib": null,
+   "ticker": "NVDA",
+   "reasoning": "low",
+   "context": 131072,
+   "wall_s": 454.5,
+   "llm_calls": 39,
+   "tool_calls": 31,
+   "prompt_tokens": 562354,
+   "output_tokens": 31812,
+   "tg_tps": 38.2,
+   "pp_tps": 2818.0,
+   "peak_vram_gib": 0.0,
+   "rating": "Hold",
+   "thesis": "Hold",
+   "causes": [],
+   "format_retries": 0,
+   "tool_cap": false,
+   "empty_reports": 0,
+   "claims_flagged": 0,
+   "claims_rechecked": 0,
+   "wall_min": 7.58,
+   "outcome": "Rating issued",
+   "checker_fixed_at_run": true
   }
  ],
  "horse": [
@@ -4385,6 +4489,58 @@
    "finish": "stop",
    "lines": 412,
    "file": "horse_qwen4_strata_iq3_s_off.html"
+  },
+  {
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "effort": "xhigh",
+   "requested": "XHigh (Default)",
+   "wall_s": 168.55,
+   "tg_tps": 115.9,
+   "tokens": 19467,
+   "valid_html": true,
+   "finish": "stop",
+   "lines": 533,
+   "file": "horse_muse_glimmer_1_5_30b_xhigh.html"
+  },
+  {
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "effort": "xhigh",
+   "requested": "High",
+   "wall_s": 137.02,
+   "tg_tps": 124.2,
+   "tokens": 16971,
+   "valid_html": true,
+   "finish": "stop",
+   "lines": 484,
+   "file": "horse_muse_glimmer_1_5_30b_high.html"
+  },
+  {
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "effort": "medium",
+   "requested": "Medium",
+   "wall_s": 53.07,
+   "tg_tps": 157.3,
+   "tokens": 8283,
+   "valid_html": true,
+   "finish": "stop",
+   "lines": 434,
+   "file": "horse_muse_glimmer_1_5_30b_medium.html"
+  },
+  {
+   "model": "Muse-Glimmer-1.5-30B",
+   "family": "Muse",
+   "effort": "low",
+   "requested": "Low",
+   "wall_s": 40.18,
+   "tg_tps": 187.6,
+   "tokens": 7475,
+   "valid_html": true,
+   "finish": "stop",
+   "lines": 508,
+   "file": "horse_muse_glimmer_1_5_30b_low.html"
   }
  ],
  "llama_bench": [
@@ -4536,6 +4692,7 @@
  "template_defaults": {
   "Qwen4": "high",
   "Qwen3.8": "xhigh",
-  "Qwen3.6": "on (no levels)"
+  "Qwen3.6": "on (no levels)",
+  "Muse": "xhigh"
  }
 }

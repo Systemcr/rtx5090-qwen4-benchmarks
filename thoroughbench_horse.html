@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ThoroughBench Horse Frontier — Hermes Agent (Muse-Glimmer-1.5-30B, RTX 3090)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#0b0f19; --card:#121826; --border:#1e293b; --text:#f1f5f9; --muted:#94a3b8;
+    --blue:#38bdf8; --green:#34d399; --purple:#a78bfa; --amber:#f59e0b; --muse:#e879f9; --red:#f87171;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif; padding:22px; line-height:1.45; }
+  .wrap { max-width:1360px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+  header h1 { font-size:22px; font-weight:800; display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  header p { color:var(--muted); font-size:13.5px; margin-top:4px; }
+  .badge { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(232,121,249,0.16); color:#f0abfc; border:1px solid rgba(232,121,249,0.35); }
+  .filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .fbtn {
+    background:#0f172a; color:var(--muted); border:1px solid var(--border);
+    padding:5px 12px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer;
+  }
+  .fbtn.active { background:rgba(56,189,248,0.18); color:#e0f2fe; border-color:var(--blue); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(480px,1fr)); gap:16px; }
+  .arena-card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .arena-card.hidden { display:none; }
+  .card-top { padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid var(--border); }
+  .card-top h3 { font-size:14px; font-weight:700; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .meta { font-size:12px; color:var(--muted); margin-top:3px; }
+  .actions { display:flex; gap:8px; align-items:center; }
+  .arena-card iframe { width:100%; height:360px; border:none; background:#070a12; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+  .pill.ok { background:rgba(52,211,153,0.16); color:var(--green); }
+  .eff { font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:5px; text-transform:uppercase; }
+  .eff-xhigh { background:rgba(167,139,250,0.18); color:#ddd6fe; }
+  .eff-high { background:rgba(56,189,248,0.18); color:#bae6fd; }
+  .eff-medium { background:rgba(245,158,11,0.18); color:#fde68a; }
+  .eff-low { background:rgba(52,211,153,0.18); color:#a7f3d0; }
+  .btn {
+    background:rgba(56,189,248,0.14); color:#bae6fd; border:1px solid rgba(56,189,248,0.35);
+    padding:4px 10px; border-radius:7px; font-size:11.5px; font-weight:600; cursor:pointer; text-decoration:none;
+  }
+  .btn:hover { background:rgba(56,189,248,0.26); }
+  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .card h2 { font-size:15.5px; font-weight:700; margin-bottom:6px; }
+  .chart-wrap { position:relative; height:250px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  th, td { padding:8px 9px; border-bottom:1px solid var(--border); text-align:left; }
+  th { color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:0.03em; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .tablewrap { overflow-x:auto; }
+  .fs-modal { display:none; position:fixed; inset:0; z-index:9999; background:#050810; flex-direction:column; }
+  .fs-modal.open { display:flex; }
+  .fs-bar { display:flex; justify-content:space-between; align-items:center; padding:10px 16px; background:var(--card); border-bottom:1px solid var(--border); gap:12px; }
+  .fs-title { font-weight:700; font-size:14px; }
+  .fs-actions { display:flex; gap:8px; }
+  .fs-modal iframe { flex:1; width:100%; border:none; background:#070a12; }
+  .note { color:var(--muted); font-size:12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏇 ThoroughBench Horse Frontier — Hermes Agent <span class="badge">RTX 3090 · Muse-Glimmer-1.5-30B</span></h1>
+    <p>Multi-turn agentic benchmark executed via <code>hermes.exe -z ... --reasoning &lt;level&gt; --yolo</code> against <code>http://192.168.1.171:8080/v1</code> (<code>llama-server b13494</code>). All 4 effort levels generated valid, self-contained Three.js HTML files passing <code>node --check</code> (ES module).</p>
+  </header>
+
+  <div class="filters">
+    <button class="fbtn active" data-filter="all">All Efforts (4)</button>
+    <button class="fbtn" data-filter="xhigh">XHigh</button>
+    <button class="fbtn" data-filter="high">High</button>
+    <button class="fbtn" data-filter="medium">Medium</button>
+    <button class="fbtn" data-filter="low">Low</button>
+  </div>
+
+  <div class="grid">
+    <div class="arena-card" data-effort="xhigh">
+      <div class="card-top">
+        <div>
+          <h3>Muse-Glimmer-1.5-30B <span class="eff eff-xhigh">XHigh</span></h3>
+          <div class="meta"><strong>212.73s</strong> · 4 API calls · 7,857 out tok · 337 lines · 13,467 B</div>
+        </div>
+        <div class="actions">
+          <span class="pill ok">✅ Valid</span>
+          <button class="btn fs-btn" type="button" data-src="thoroughbench_muse_xhigh.html" data-title="ThoroughBench Horse · Muse XHigh (Hermes)">Fullscreen ⛶</button>
+        </div>
+      </div>
+      <iframe src="thoroughbench_muse_xhigh.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+
+    <div class="arena-card" data-effort="high">
+      <div class="card-top">
+        <div>
+          <h3>Muse-Glimmer-1.5-30B <span class="eff eff-high">High</span></h3>
+          <div class="meta"><strong>166.72s</strong> · 9 API calls · 12,978 out tok · 505 lines · 20,499 B</div>
+        </div>
+        <div class="actions">
+          <span class="pill ok">✅ Valid</span>
+          <button class="btn fs-btn" type="button" data-src="thoroughbench_muse_high.html" data-title="ThoroughBench Horse · Muse High (Hermes)">Fullscreen ⛶</button>
+        </div>
+      </div>
+      <iframe src="thoroughbench_muse_high.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+
+    <div class="arena-card" data-effort="medium">
+      <div class="card-top">
+        <div>
+          <h3>Muse-Glimmer-1.5-30B <span class="eff eff-medium">Medium</span></h3>
+          <div class="meta"><strong>57.59s</strong> · 3 API calls · 5,247 out tok · 333 lines · 14,529 B</div>
+        </div>
+        <div class="actions">
+          <span class="pill ok">✅ Valid</span>
+          <button class="btn fs-btn" type="button" data-src="thoroughbench_muse_medium.html" data-title="ThoroughBench Horse · Muse Medium (Hermes)">Fullscreen ⛶</button>
+        </div>
+      </div>
+      <iframe src="thoroughbench_muse_medium.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+
+    <div class="arena-card" data-effort="low">
+      <div class="card-top">
+        <div>
+          <h3>Muse-Glimmer-1.5-30B <span class="eff eff-low">Low</span></h3>
+          <div class="meta"><strong>51.04s</strong> · 3 API calls · 4,236 out tok · 290 lines · 11,602 B</div>
+        </div>
+        <div class="actions">
+          <span class="pill ok">✅ Valid</span>
+          <button class="btn fs-btn" type="button" data-src="thoroughbench_muse_low.html" data-title="ThoroughBench Horse · Muse Low (Hermes)">Fullscreen ⛶</button>
+        </div>
+      </div>
+      <iframe src="thoroughbench_muse_low.html" loading="lazy" sandbox="allow-scripts allow-same-origin"></iframe>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="card">
+      <h2>End-to-End Wall Time (s)</h2>
+      <div class="chart-wrap"><canvas id="wallChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Total Output Tokens (All Agent Turns)</h2>
+      <div class="chart-wrap"><canvas id="tokChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Hermes API Calls (Tool Iterations)</h2>
+      <div class="chart-wrap"><canvas id="callChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Complete ThoroughBench Results (Hermes Agent Harness)</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Effort</th>
+            <th class="n">Wall (s)</th>
+            <th class="n">API Calls</th>
+            <th class="n">Input Tok</th>
+            <th class="n">Cache Read</th>
+            <th class="n">Output Tok</th>
+            <th class="n">Lines</th>
+            <th class="n">Bytes</th>
+            <th>Syntax Check</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="eff eff-xhigh">XHigh</span></td><td class="n"><strong>212.73</strong></td><td class="n">4</td><td class="n">75,441</td><td class="n">57,337</td><td class="n">7,857</td><td class="n">337</td><td class="n">13,467</td><td><span class="pill ok">✅ ESM OK</span></td></tr>
+          <tr><td><span class="eff eff-high">High</span></td><td class="n"><strong>166.72</strong></td><td class="n">9</td><td class="n">220,862</td><td class="n">199,882</td><td class="n">12,978</td><td class="n">505</td><td class="n">20,499</td><td><span class="pill ok">✅ ESM OK</span></td></tr>
+          <tr><td><span class="eff eff-medium">Medium</span></td><td class="n"><strong>57.59</strong></td><td class="n">3</td><td class="n">49,416</td><td class="n">43,668</td><td class="n">5,247</td><td class="n">333</td><td class="n">14,529</td><td><span class="pill ok">✅ ESM OK</span></td></tr>
+          <tr><td><span class="eff eff-low">Low</span></td><td class="n"><strong>51.04</strong></td><td class="n">3</td><td class="n">47,382</td><td class="n">42,912</td><td class="n">4,236</td><td class="n">290</td><td class="n">11,602</td><td><span class="pill ok">✅ ESM OK</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:10px">Unlike the single-shot API runs on <code>Horse Frontier 3D Arena</code>, Hermes executes a full multi-turn tool-calling agent loop (file write + self-verification). <code>High</code> took 9 tool turns and emitted the most detailed scene (505 lines / 20.5 KB).</p>
+  </div>
+</div>
+
+<div class="fs-modal" id="fsModal" role="dialog" aria-modal="true">
+  <div class="fs-bar">
+    <div class="fs-title" id="fsTitle">Preview</div>
+    <div class="fs-actions">
+      <a class="btn" id="fsOpenTab" href="#" target="_blank" rel="noopener">Open in New Tab ↗</a>
+      <button class="btn" id="fsNative" type="button">True Fullscreen ⛶</button>
+      <button class="btn" id="fsClose" type="button">Close ✕</button>
+    </div>
+  </div>
+  <iframe id="fsFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+</div>
+
+<script>
+  document.querySelectorAll('.fbtn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.arena-card').forEach(c => {
+        c.classList.toggle('hidden', f !== 'all' && c.dataset.effort !== f);
+      });
+    });
+  });
+
+  const fsModal = document.getElementById('fsModal');
+  const fsFrame = document.getElementById('fsFrame');
+  const fsTitle = document.getElementById('fsTitle');
+  const fsOpenTab = document.getElementById('fsOpenTab');
+  document.querySelectorAll('.fs-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      fsTitle.textContent = btn.dataset.title || btn.dataset.src;
+      fsFrame.src = btn.dataset.src;
+      fsOpenTab.href = btn.dataset.src;
+      fsModal.classList.add('open');
+    });
+  });
+  function closeModal() {
+    fsModal.classList.remove('open');
+    fsFrame.src = 'about:blank';
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  document.getElementById('fsClose').addEventListener('click', closeModal);
+  document.getElementById('fsNative').addEventListener('click', () => {
+    if (!document.fullscreenElement) fsModal.requestFullscreen().catch(() => {});
+    else document.exitFullscreen().catch(() => {});
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && fsModal.classList.contains('open')) closeModal(); });
+
+  const labels = ['XHigh', 'High', 'Medium', 'Low'];
+  const colors = ['#a78bfa', '#38bdf8', '#f59e0b', '#34d399'];
+  const opts = yTitle => ({
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
+      y: { beginAtZero: true, title: { display: true, text: yTitle, color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+    }
+  });
+  new Chart(document.getElementById('wallChart'), { type: 'bar', data: { labels, datasets: [{ data: [212.73, 166.72, 57.59, 51.04], backgroundColor: colors, borderRadius: 5 }] }, options: opts('Seconds') });
+  new Chart(document.getElementById('tokChart'),  { type: 'bar', data: { labels, datasets: [{ data: [7857, 12978, 5247, 4236], backgroundColor: colors, borderRadius: 5 }] }, options: opts('Output Tokens') });
+  new Chart(document.getElementById('callChart'), { type: 'bar', data: { labels, datasets: [{ data: [4, 9, 3, 3], backgroundColor: colors, borderRadius: 5 }] }, options: opts('API Calls') });
+</script>
+</body>
+</html>

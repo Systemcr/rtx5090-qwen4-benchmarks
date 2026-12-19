@@ -95,14 +95,14 @@
 <div class="wrap">
   <header>
     <h1>🧪 Muse-Glimmer-1.5-30B — 3090 Config vs. 3090 Config <span class="hw-badge">RTX 3090 · 24 GB · llama-server</span></h1>
-    <p>Head-to-head comparison of every configuration tested tonight on <code>Muse-Glimmer-1.5-30B</code> (<code>temp=1.0, top_p=0.95, top_k=64</code>): 5 <b>TradingAgents-Lab</b> configs (M–Q), 3 <b>Horse Frontier 3D</b> sweeps, and 2 <b>Voxel Castle 3D</b> sweeps.</p>
+    <p>Head-to-head comparison of every configuration tested tonight on <code>Muse-Glimmer-1.5-30B</code> (<code>temp=1.0, top_p=0.95, top_k=64</code>): 6 <b>TradingAgents-Lab</b> configs (M–R), 3 <b>Horse Frontier 3D</b> sweeps, and 2 <b>Voxel Castle 3D</b> sweeps.</p>
   </header>
 
   <div class="slicers">
     <div class="slicer-group" id="viewSlicer">
       <span class="slicer-lbl">Section:</span>
       <button class="chip on" data-view="all">All Suites</button>
-      <button class="chip" data-view="ta">TradingAgents (M–Q)</button>
+      <button class="chip" data-view="ta">TradingAgents (M–R)</button>
       <button class="chip" data-view="horse">Horse 3D (3 Sweeps)</button>
       <button class="chip" data-view="voxel">Voxel 3D (2 Sweeps)</button>
     </div>
@@ -117,8 +117,8 @@
   <div class="kpis">
     <div class="kpi win">
       <div class="lbl">Best Clean TradingAgents Config</div>
-      <div class="val" style="color:var(--green)">Batch Q · b13494</div>
-      <div class="sub">96K q8_0 · 64K max · updated prompt · 3/3 Hold · 0 claims · 46.8 t/s avg</div>
+      <div class="val" style="color:var(--green)">Batch R · Option A</div>
+      <div class="sub">96K q8_0 · 64K max · 417c prompt · 7.1m avg · 31,119 out · 3/3 Hold · 0 claims</div>
     </div>
     <div class="kpi fast">
       <div class="lbl">Fastest TA Decode (Unstable)</div>
@@ -140,7 +140,7 @@
   <!-- TRADINGAGENTS SECTION -->
   <section class="section" data-sec="ta">
     <div class="sec-hdr">
-      <h2>1. TradingAgents-Lab Pipeline — 5 Configs (Batches M–Q)</h2>
+      <h2>1. TradingAgents-Lab Pipeline — 6 Configs (Batches M–R)</h2>
       <span>All runs at <code>reasoning_effort=low</code> · <code>Batch O NVDA</code> failed early and is excluded from averages</span>
     </div>
 
@@ -180,7 +180,7 @@
     </div>
 
     <div class="card">
-      <h3>All 15 Individual TradingAgents-Lab Runs (Batches M–Q)</h3>
+      <h3>All 18 Individual TradingAgents-Lab Runs (Batches M–R)</h3>
       <div class="tablewrap"><table id="taRunTable"></table></div>
     </div>
   </section>
@@ -257,7 +257,8 @@ const TA_CONFIGS = [
   { id:'N', label:'N: 96K q8 + Q8 vis', full:'96K q8_0 KV + Q8 vision · 16K max · base prompt', color:'#a78bfa' },
   { id:'O', label:'O: 96K q8 + DFlash', full:'96K q8_0 KV + DFlash tweak · 16K max (NVDA failed)', color:'#f59e0b' },
   { id:'P', label:'P: 96K q8 / 64K max', full:'96K q8_0 KV · 64K max · base prompt', color:'#f472b6' },
-  { id:'Q', label:'Q: 64K + prompt + b13494 ★', full:'96K q8_0 KV · 64K max · updated prompt · b13494', color:'#34d399' }
+  { id:'Q', label:'Q: 64K + 942c + b13494', full:'96K q8_0 KV · 64K max · 942c prompt · b13494', color:'#2dd4bf' },
+  { id:'R', label:'R: OptA 417c + b13494 ★', full:'96K q8_0 KV · 64K max · Option A 417c prompt · b13494', color:'#34d399' }
 ];
 
 const TA_RUNS = [
@@ -279,7 +280,11 @@ const TA_RUNS = [
 
   { batch:'Q', ticker:'GOOGL', wall_s:482.1, tg_tps:47.6, out:36287, calls:40, tools:31, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
   { batch:'Q', ticker:'ANT',   wall_s:442.2, tg_tps:51.9, out:34406, calls:41, tools:28, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
-  { batch:'Q', ticker:'NVDA',  wall_s:488.5, tg_tps:40.8, out:33987, calls:41, tools:33, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false }
+  { batch:'Q', ticker:'NVDA',  wall_s:488.5, tg_tps:40.8, out:33987, calls:41, tools:33, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+
+  { batch:'R', ticker:'GOOGL', wall_s:442.1, tg_tps:42.2, out:33289, calls:42, tools:34, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'R', ticker:'ANT',   wall_s:383.7, tg_tps:46.7, out:30263, calls:40, tools:25, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'R', ticker:'NVDA',  wall_s:447.1, tg_tps:39.8, out:29805, calls:42, tools:38, retries:1, claims:0, rating:'Hold',   thesis:'Hold',        failed:false }
 ];
 
 const HORSE_SWEEPS = [

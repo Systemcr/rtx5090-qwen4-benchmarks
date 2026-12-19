@@ -3,7 +3,7 @@
 Interactive local inference benchmarks executed across **two systems**:
 
 - **RTX 5090 (32 GB VRAM)** + AMD Ryzen 7 7700 (8-core) + 64 GB DDR5 — `llama.cpp b12973` (CUDA 13.5) with Flash Attention, `q8_0` KV cache, and built-in MTP speculative decoding (batches `A`–`H`, 19 Horse runs, all 18 `llama-bench` rows).
-- **RTX 3090 (24 GB VRAM)** + 64 GB RAM — **Strata `0.1.77` / `v0.2.29`** for `Qwen4-35B-A3B GSQ-RCO IQ3_S` (batches `K`–`L`, 4 Horse runs) and **`llama-server`** (up to **`b13494`**) for `Muse-Glimmer-1.5-30B` (batches `M`–`Q`, 4 Horse runs, 4 Voxel Castle 3D HTMLs).
+- **RTX 3090 (24 GB VRAM)** + 64 GB RAM — **Strata `0.1.77` / `v0.2.29`** for `Qwen4-35B-A3B GSQ-RCO IQ3_S` (batches `K`–`L`, 4 Horse runs) and **`llama-server`** (up to **`b13494`**) for `Muse-Glimmer-1.5-30B` (batches `M`–`R`, 4 Horse runs, 4 Voxel Castle 3D HTMLs).
 
 ---
 
@@ -12,11 +12,11 @@ Interactive local inference benchmarks executed across **two systems**:
 - **Main Tabbed Viewer:** https://systemcr.github.io/rtx5090-qwen4-benchmarks/
 - **🐎 Horse Frontier 3D Arena (27 runs, inline fullscreen modal):** https://systemcr.github.io/rtx5090-qwen4-benchmarks/horse_frontier_arena.html
 - **⚡ llama-bench (RTX 5090, 32K → 96K):** https://systemcr.github.io/rtx5090-qwen4-benchmarks/llama_bench_report.html
-- **📈 TradingAgents-Lab Benchmark (145 runs):** https://systemcr.github.io/rtx5090-qwen4-benchmarks/tradingagents_5model_live_benchmark_report.html
+- **📈 TradingAgents-Lab Benchmark (148 runs):** https://systemcr.github.io/rtx5090-qwen4-benchmarks/tradingagents_5model_live_benchmark_report.html
 - **🚀 RTX 5090 vs 3090 (Cleaned Speed & Quality):** https://systemcr.github.io/rtx5090-qwen4-benchmarks/mtp_depth_benchmark.html
-- **🧪 Muse 3090 Compare (M–Q, Horse 3 sweeps, Voxel 2 sweeps):** https://systemcr.github.io/rtx5090-qwen4-benchmarks/muse_3090_compare.html
-- **📊 All Runs (Complete 145-run Archive):** https://systemcr.github.io/rtx5090-qwen4-benchmarks/all_benchmarks.html
-- **Raw Dataset:** [`dataset.json`](dataset.json) (145 pipeline runs, 27 Horse runs, 18 `llama-bench` rows, 12 unique models)
+- **🧪 Muse 3090 Compare (M–R, Horse 3 sweeps, Voxel 2 sweeps):** https://systemcr.github.io/rtx5090-qwen4-benchmarks/muse_3090_compare.html
+- **📊 All Runs (Complete 148-run Archive):** https://systemcr.github.io/rtx5090-qwen4-benchmarks/all_benchmarks.html
+- **Raw Dataset:** [`dataset.json`](dataset.json) (148 pipeline runs, 27 Horse runs, 18 `llama-bench` rows, 12 unique models)
 
 ---
 
@@ -33,7 +33,7 @@ Interactive local inference benchmarks executed across **two systems**:
 
 | Suite | Count | Hardware Breakdown |
 | :--- | :---: | :--- |
-| **TradingAgents-Lab pipeline** | **145 runs** | Batches `A`–`H` on RTX 5090 (124) · Batches `K`–`L` Strata on RTX 3090 (6) · Batches `M`–`Q` Muse on RTX 3090 (15) |
+| **TradingAgents-Lab pipeline** | **148 runs** | Batches `A`–`H` on RTX 5090 (124) · Batches `K`–`L` Strata on RTX 3090 (6) · Batches `M`–`R` Muse on RTX 3090 (18) |
 | **Horse Frontier 3D Arena** | **27 runs** | 19 on RTX 5090 · 4 Strata IQ3_S + 4 Muse 1.5 30B on RTX 3090 |
 | **Voxel Castle 3D (Muse)** | **4 live HTMLs** | `64K max` sweep on RTX 3090 (`32K` vs `64K` metrics in **Muse 3090 Compare**) |
 | **`llama-bench` (32K / 64K / 96K)** | **18 rows** | RTX 5090 (`llama.cpp b12973`, no MTP, 3 reps) |
@@ -44,6 +44,6 @@ Interactive local inference benchmarks executed across **two systems**:
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **RTX 5090** | `Qwen4 Q4_K_XL` (Batch `H`, Dec 7 MTP n=2) | **211.6 t/s** | 8.5 m | 95,584 | 3 | **0** | 1 Hold / 2 REVIEW |
 | **RTX 3090** | `Qwen4 Strata IQ3_S` (Batch `L`, MTP-only 128K) | **249.6 t/s** | 9.3 m | 103,365 | 3 | **0** | 2 Hold / 1 REVIEW |
-| **RTX 3090** | `Muse-Glimmer-1.5-30B` (Batch `Q`, 96K q8_0, 64K max, `b13494`) | 46.8 t/s | **7.9 m** | **34,893** | **2** | **0** | **3/3 Clean Hold** |
+| **RTX 3090** | `Muse-Glimmer-1.5-30B` (Batch `R`, 96K q8_0, 64K max, Option A 417c, `b13494`) | 42.9 t/s | **7.1 m** | **31,119** | 3 | **0** | **3/3 Clean Hold** |
 
 *(Open the live dashboards above for exact per-ticker metrics, interactive slicers, and CSV exports.)*

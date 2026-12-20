@@ -207,8 +207,8 @@ const HW_LIST = ["RTX 5090", "RTX 3090"];
 const LEVELS = ["off", "low", "medium", "high", "xhigh", "on (no levels)"];
 const LVL_VAR = {"off": "--lvl-off", "low": "--lvl-low", "medium": "--fam-qwen36", "high": "--lvl-high", "xhigh": "--lvl-xhigh"};
 const QUANTS = ["Q4_K_S", "Q4_K_M", "Q4_K_XL", "Q5_K_S", "Q5_K_M", "Q5_K_XL", "Q6_K", "Q6_K_M", "Q6_K_XL", "Strata", "IQ3_S", "STRATA_IQ3_S", "STRATA_Q4_K_S", "30B"];
-const REP_MODELS = new Set(["Qwen4 Q4_K_XL", "Qwen4 Strata IQ3_S", "Qwen4 Strata Q4_K_S", "Qwen3.8 Q6_K", "Muse-Glimmer-1.5-30B"]);
-const EXCLUDED_CHART_MODELS = new Set(["Qwen3.6 Q5_K_S", "Qwen3.8 Q6_K_M", "Qwen4 Q6_K_XL"]);
+const REP_MODELS = new Set(["Qwen4 Q4_K_XL", "Qwen4 Strata IQ3_S", "Qwen4 Strata Q4_K_S", "Muse-Glimmer-1.5-30B"]);
+const EXCLUDED_CHART_MODELS = new Set(["Qwen3.6 Q5_K_S", "Qwen3.8 Q6_K", "Qwen3.8 Q6_K_M", "Qwen4 Q6_K_XL"]);
 const CLEAN_MUSE_BATCH = "S";
 const TICKERS = [...new Set(RUNS.map(r => r.ticker))];
 const METRICS = [
@@ -563,7 +563,7 @@ function runsTable(rows) {
 function legends() {
   for (const id of ["fam-legend", "horse-legend", "bench-legend"]) {
     const g = document.getElementById(id); g.replaceChildren();
-    for (const f of FAMILIES.filter(x => x !== "Qwen3.6")) { const s = el("span"); const i = el("i"); i.style.background = famColor(f); s.append(i, document.createTextNode(f)); g.append(s); }
+    for (const f of FAMILIES.filter(x => x !== "Qwen3.6" && x !== "Qwen3.8")) { const s = el("span"); const i = el("i"); i.style.background = famColor(f); s.append(i, document.createTextNode(f)); g.append(s); }
     if (id === "horse-legend") { const s = el("span"); s.append(el("i", {class: "ring"}), document.createTextNode("no page (ran out of tokens)")); g.append(s); }
     if (id === "fam-legend" && RUNS.some(r => r.failed)) { const s = el("span"); s.append(el("i", {class: "ring"}), document.createTextNode("failed run, shown where it stopped (not in the average)")); g.append(s); }
   }

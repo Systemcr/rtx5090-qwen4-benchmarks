@@ -224,7 +224,7 @@
 
     const familyColor = (fam, model='') => String(model).includes('Muse') ? '#2dd4bf' : (String(model).includes('Strata') ? '#f59e0b' : (fam === 'Qwen4' ? '#38bdf8' : (fam === 'Qwen3.8' ? '#f472b6' : '#34d399')));
     const CLEAN_MODELS = new Set(['Qwen4 Q4_K_XL', 'Qwen4 Strata IQ3_S', 'Qwen4 Strata Q4_K_S', 'Muse-Glimmer-1.5-30B']);
-    const CLEAN_BATCHES = new Set(['H', 'L', 'T', 'W']);
+    const CLEAN_BATCHES = new Set(['H', 'L', 'T', 'X']);
     const EXCLUDED_CHART_MODELS = new Set(['Qwen3.6 Q5_K_S', 'Qwen3.8 Q6_K', 'Qwen3.8 Q6_K_M', 'Qwen4 Q6_K_XL']);
     const shortHw = r => (r.hw === 'RTX 3090' || String(r.model).includes('Strata') || String(r.model).includes('Muse')) ? '3090' : '5090';
     let allRuns = [];

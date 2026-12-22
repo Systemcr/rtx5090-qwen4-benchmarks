@@ -103,7 +103,7 @@
       <span class="slicer-lbl">Section:</span>
       <button class="chip on" data-view="all">All Suites</button>
       <button class="chip" data-view="ta">TradingAgents (M–W)</button>
-      <button class="chip" data-view="horse">Horse 3D (3 Sweeps)</button>
+      <button class="chip" data-view="horse">Horse 3D (4 Sweeps)</button>
       <button class="chip" data-view="voxel">Voxel 3D (2 Sweeps)</button>
     </div>
     <div class="slicer-group" id="tickerSlicer">
@@ -188,7 +188,7 @@
   <!-- HORSE 3D SECTION -->
   <section class="section" data-sec="horse">
     <div class="sec-hdr">
-      <h2>2. Horse Frontier 3D — 3 Config Sweeps</h2>
+      <h2>2. Horse Frontier 3D — 4 Config Sweeps</h2>
       <span>Single self-contained Three.js HTML · Repo embeds the latest <code>32K + DFlash tweak</code> live previews</span>
     </div>
 
@@ -261,6 +261,7 @@ const TA_CONFIGS = [
   { id:'R', label:'R: OptA 417c + b13494', full:'96K q8_0 KV · 64K max · Option A 417c prompt · b13494', color:'#818cf8' },
   { id:'S', label:'S: 384K Unlim b13494', full:'384K ctx · unlimited server · Option A 417c prompt · b13494', color:'#a78bfa' },
   { id:'V', label:'V: 384K b13548 clean3', full:'384K ctx · unlimited server · Option A 417c prompt · b13548 clean3 (45.2 t/s avg)', color:'#2dd4bf' },
+  { id:'X', label:'X: glimmer-turbo 1M ★', full:'1M ctx · glimmer-turbo-win b68 · Option A 417c prompt', color:'#34d399' },
   { id:'W', label:'W: 384K b13548 OptA ★', full:'384K ctx · unlimited server · Option A 417c prompt · b13548 rerun (0 retries, 0 claims)', color:'#34d399' }
 ];
 
@@ -299,6 +300,9 @@ const TA_RUNS = [
 
   { batch:'W', ticker:'GOOGL', wall_s:424.7, tg_tps:44.1, out:30842, calls:41, tools:32, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
   { batch:'W', ticker:'ANT',   wall_s:342.2, tg_tps:49.6, out:26583, calls:39, tools:29, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'X', ticker:'GOOGL', wall_s:237.7, tg_tps:45.2, out:22158, calls:38, tools:31, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'X', ticker:'ANT',   wall_s:209.2, tg_tps:46.4, out:20319, calls:38, tools:29, retries:0, claims:0, rating:'Hold',   thesis:'Hold',        failed:false },
+  { batch:'X', ticker:'NVDA',  wall_s:271.2, tg_tps:32.9, out:20947, calls:38, tools:30, retries:0, claims:1, rating:'REVIEW', thesis:'Hold',        failed:false },
   { batch:'W', ticker:'NVDA',  wall_s:439.0, tg_tps:36.7, out:30007, calls:40, tools:32, retries:0, claims:0, rating:'REVIEW', thesis:'Underweight', failed:false }
 ];
 
@@ -315,11 +319,17 @@ const HORSE_SWEEPS = [
     { effort:'medium', tps:157.3, tokens:8283,  wall:53.07,  lines:434, ok:true, note:'VALID', file:null },
     { effort:'low',    tps:187.6, tokens:7475,  wall:40.18,  lines:508, ok:true, note:'VALID', file:null }
   ]},
-  { sweep:'32K max + DFlash tweak ★', color:'#e879f9', rows:[
+  { sweep:'32K max + DFlash tweak', color:'#e879f9', rows:[
     { effort:'xhigh',  tps:111.5, tokens:15082, wall:135.99, lines:459, ok:true, note:'VALID (in repo)', file:'horse_muse_glimmer_1_5_30b_xhigh.html' },
     { effort:'high',   tps:118.3, tokens:15957, wall:135.28, lines:515, ok:true, note:'VALID (in repo)', file:'horse_muse_glimmer_1_5_30b_high.html' },
     { effort:'medium', tps:136.8, tokens:7881,  wall:57.97,  lines:447, ok:true, note:'VALID (in repo)', file:'horse_muse_glimmer_1_5_30b_medium.html' },
     { effort:'low',    tps:148.4, tokens:7596,  wall:51.50,  lines:470, ok:true, note:'VALID (in repo)', file:'horse_muse_glimmer_1_5_30b_low.html' }
+  ]},
+  { sweep:'32K max + glimmer-turbo b68 ★', color:'#38bdf8', rows:[
+    { effort:'xhigh',  tps:195.7, tokens:22025, wall:113.18, lines:550, ok:true, note:'VALID (in repo)', file:'horse_glimmer_turbo_xhigh.html' },
+    { effort:'high',   tps:197.7, tokens:15572, wall:79.17,  lines:420, ok:true, note:'VALID (in repo)', file:'horse_glimmer_turbo_high.html' },
+    { effort:'medium', tps:230.0, tokens:7434,  wall:32.59,  lines:404, ok:true, note:'VALID (in repo)', file:'horse_glimmer_turbo_medium.html' },
+    { effort:'low',    tps:311.0, tokens:7440,  wall:24.17,  lines:567, ok:true, note:'VALID (in repo)', file:'horse_glimmer_turbo_low.html' }
   ]}
 ];
 
